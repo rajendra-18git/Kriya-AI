@@ -16,9 +16,9 @@ public class OpenApiConfig {
         String schemeName = "bearerAuth";
         return new OpenAPI()
                 .info(new Info()
-                        .title("TaskPilot AI API")
+                        .title("Kriya AI API")
                         .version("0.1.0")
-                        .description("Multilingual productivity assistant REST API powered by Sarvam AI"))
+                        .description("Kriya AI (క్రియ) — Turn intentions into actions. Multilingual productivity assistant REST API powered by Sarvam AI."))
                 .addSecurityItem(new SecurityRequirement().addList(schemeName))
                 .components(new Components()
                         .addSecuritySchemes(schemeName, new SecurityScheme()

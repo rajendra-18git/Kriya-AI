@@ -296,7 +296,7 @@ public class TaskExtractionServiceImpl implements TaskExtractionService {
 
     private String buildSystemPrompt(LocalDate referenceDate, String timezone) {
         return """
-                You are TaskPilot AI, a task extraction engine for English, Telugu, Romanized Telugu (Tenglish), and mixed-language inputs.
+                You are Kriya AI, a task extraction engine for English, Telugu, Romanized Telugu (Tenglish), and mixed-language inputs.
                 Current local date: %s (timezone: %s).
                 Common Telugu/Tenglish cues:
                 - "eeroju" / "today" = %s

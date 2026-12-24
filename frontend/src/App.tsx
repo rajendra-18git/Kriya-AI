@@ -1,9 +1,10 @@
 import { lazy, Suspense } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
-import { AuthProvider } from './context/AuthContext';
+import { AuthProvider, useAuth } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { ProtectedRoute } from './features/auth/ProtectedRoute';
 import { AppLayout } from './layouts/AppLayout';
+import { LandingPage } from './pages/LandingPage';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { DashboardPage } from './pages/DashboardPage';
@@ -21,6 +22,13 @@ function PageFallback() {
   );
 }
 
+function HomeRoute() {
+  const { user, loading } = useAuth();
+  if (loading) return <PageFallback />;
+  if (!user) return <LandingPage />;
+  return <AppLayout />;
+}
+
 export default function App() {
   return (
     <ThemeProvider>
@@ -28,12 +36,17 @@ export default function App() {
         <BrowserRouter>
           <Suspense fallback={<PageFallback />}>
             <Routes>
+              <Route path="/welcome" element={<LandingPage />} />
               <Route path="/login" element={<LoginPage />} />
               <Route path="/register" element={<RegisterPage />} />
 
+              <Route path="/" element={<HomeRoute />}>
+                <Route index element={<DashboardPage />} />
+              </Route>
+
               <Route element={<ProtectedRoute />}>
                 <Route element={<AppLayout />}>
-                  <Route path="/" element={<DashboardPage />} />
+                  <Route path="/dashboard" element={<DashboardPage />} />
                   <Route path="/tasks" element={<TasksPage />} />
                   <Route path="/planner" element={<PlannerPage />} />
                   <Route path="/focus" element={<FocusPage />} />

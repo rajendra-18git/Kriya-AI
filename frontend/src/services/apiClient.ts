@@ -44,7 +44,7 @@ export async function apiRequest<T>(
   try {
     response = await fetch(`${BASE_URL}${path}`, { ...options, headers });
   } catch {
-    throw new ApiError(0, 'NETWORK_ERROR', 'Unable to reach the TaskPilot backend API. Please verify the server is running.');
+    throw new ApiError(0, 'NETWORK_ERROR', 'Unable to reach the Kriya AI backend API. Please verify the server is running.');
   }
 
   if (response.status === 401 && auth && onUnauthorizedCallback) {

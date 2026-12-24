@@ -1,8 +1,8 @@
 import { FormEvent, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Sparkles } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { ErrorBanner } from '../components/Feedback';
+import { KriyaLogo } from '../components/KriyaLogo';
 
 export function LoginPage() {
   const { login } = useAuth();
@@ -29,15 +29,7 @@ export function LoginPage() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-12 dark:bg-slate-950">
       <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-xs dark:border-slate-800 dark:bg-slate-900">
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-white">
-            <Sparkles className="h-5 w-5" />
-          </div>
-          <div>
-            <h1 className="text-lg font-semibold text-slate-900 dark:text-slate-100">TaskPilot AI</h1>
-            <p className="text-xs text-slate-500 dark:text-slate-400">Speak your tasks. Plan your day.</p>
-          </div>
-        </div>
+        <KriyaLogo size="lg" showTelugu subtitle="Turn intentions into actions." />
 
         <h2 className="mt-6 text-xl font-semibold text-slate-900 dark:text-slate-100">Sign in</h2>
         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">

@@ -53,7 +53,7 @@ export function DashboardPage() {
             Welcome back, {user?.name?.split(' ')[0] || 'there'}
           </h2>
           <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">
-            Turn unstructured thoughts into a focused, realistic daily plan.
+            Welcome to Kriya AI — turn your intentions into actions.
           </p>
         </div>
         <Link

@@ -1,4 +1,4 @@
-# TaskPilot AI — Sarvam AI Integration & Budget Plan
+# Kriya AI — Sarvam AI Integration & Budget Plan
 
 Verified against official documentation at https://docs.sarvam.ai.
 

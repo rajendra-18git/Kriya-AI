@@ -1,17 +1,17 @@
-# TaskPilot AI — Hackathon Submission Content
+# Kriya AI — Hackathon Submission Content
 
 **Hackathon:** Sarvam Year-End Hackathon 2026 (Dec 25–30, 2026)  
 **Track:** Stop Procrastinating (Resolution 05)  
-**Project Name:** TaskPilot AI  
-**Tagline:** Speak your tasks. Plan your day. Get things done.
+**Project Name:** Kriya AI  
+**Tagline:** Turn intentions into actions. · *Speak. Plan. Focus. Achieve.*
 
 *(Note: Official final submission portal links and exact video duration limits are announced via the Sarvam AI Hackathon Discord. This draft has NOT been submitted.)*
 
 ## Short Description
-TaskPilot AI turns unstructured Telugu, English, and mixed Telugu-English (Tenglish) speech or text into structured tasks, builds realistic non-overlapping daily schedules in pure Java, and fights procrastination with a focused action workspace and cached Telugu/English voice briefings.
+Kriya AI is a multilingual, voice-first productivity assistant powered by Sarvam AI. It transforms unstructured Telugu, English and mixed-language thoughts into actionable tasks, realistic daily schedules and focused work sessions, helping users overcome procrastination.
 
 ## Detailed Description
-Most people procrastinate not because they lack ambition, but because their thoughts are scattered across languages, priorities feel ambiguous, and staring at a long to-do list creates friction. TaskPilot AI removes that friction end-to-end:
+Most people procrastinate not because they lack ambition, but because their thoughts are scattered across languages, priorities feel ambiguous, and staring at a long to-do list creates friction. Kriya AI removes that friction end-to-end:
 
 1. **Multilingual Voice-First Capture (`saaras:v4`)** — Speak naturally in Telugu, English, or Tenglish (≤ 30s). Review and edit the transcript before anything is extracted.
 2. **Structured Extraction (`sarvam-105b`)** — One strict JSON-schema LLM call converts the message into multiple actionable tasks with editable durations, priorities, preferred time windows, and subtasks — without inventing deadlines.
@@ -29,7 +29,7 @@ Students and busy developers across India think and speak in code-mixed language
 - Multilingual Indian users who prefer speaking naturally in Telugu, English, or Tenglish
 
 ## Track Alignment — Stop Procrastinating (Resolution 05)
-TaskPilot AI directly tackles procrastination at all three failure points:
+Kriya AI directly tackles procrastination at all three failure points:
 1. **Starting friction:** Speak a messy thought in 5 seconds instead of filling out 6 form fields.
 2. **Decision fatigue:** Deterministic daily planning + a recommended next task with its first small subtask.
 3. **Slipping schedules:** Explicit rescheduling suggestions when blocks elapse, with zero guilt-inducing gamification.

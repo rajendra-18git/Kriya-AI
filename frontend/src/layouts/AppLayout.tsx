@@ -9,7 +9,6 @@ import {
   Menu,
   Moon,
   Settings,
-  Sparkles,
   Sun,
   Timer,
   X,
@@ -18,6 +17,7 @@ import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { formatDateLong } from '../utils/date';
 import { t } from '../utils/i18n';
+import { KriyaLogo } from '../components/KriyaLogo';
 
 export function AppLayout() {
   const { user, language, setLanguage, logout } = useAuth();
@@ -36,19 +36,12 @@ export function AppLayout() {
   const currentItem = navItems.find((item) =>
     item.to === '/' ? location.pathname === '/' : location.pathname.startsWith(item.to)
   );
-  const pageTitle = currentItem?.label ?? 'TaskPilot AI';
+  const pageTitle = currentItem?.label ?? 'Kriya AI';
 
   const sidebarContent = (
     <div className="flex h-full flex-col">
       <div className="flex h-16 items-center justify-between px-5">
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-white">
-            <Sparkles className="h-4 w-4" />
-          </div>
-          <span className="text-base font-semibold tracking-tight text-slate-900 dark:text-slate-100">
-            TaskPilot AI
-          </span>
-        </div>
+        <KriyaLogo size="md" showTelugu />
         <button
           type="button"
           onClick={() => setSidebarOpen(false)}

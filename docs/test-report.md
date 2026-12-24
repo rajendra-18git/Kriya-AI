@@ -1,4 +1,4 @@
-# TaskPilot AI — Quality Assurance & Test Report
+# Kriya AI — Quality Assurance & Test Report
 
 **Audit Date:** December 24, 2026  
 **Automated Build Status:** Backend `BUILD SUCCESS` (22/22 passed) · Frontend `tsc -b && vite build` passed (`1.47s`) · Vitest `3/3 passed`

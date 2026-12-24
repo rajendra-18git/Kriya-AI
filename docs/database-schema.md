@@ -1,4 +1,4 @@
-# TaskPilot AI — Database Schema & ER Diagram
+# Kriya AI — Database Schema & ER Diagram
 
 All exact timestamps are stored in UTC (`TIMESTAMPTZ`) and converted to the user's timezone (`Asia/Kolkata` default) at the API/UI boundary.
 

@@ -10,7 +10,7 @@ import { taskApi } from '../services/taskApi';
 import { t } from '../utils/i18n';
 import { formatDuration } from '../utils/date';
 
-describe('TaskPilot Frontend Phase 3', () => {
+describe('Kriya AI Frontend Tests', () => {
   beforeEach(() => {
     localStorage.clear();
     vi.restoreAllMocks();

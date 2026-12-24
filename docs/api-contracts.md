@@ -1,4 +1,4 @@
-# TaskPilot AI — REST API Contracts
+# Kriya AI — REST API Contracts
 
 Base URL: `http://localhost:8080/api`
 Auth: `Authorization: Bearer <jwt>` on all endpoints except `/api/auth/register`, `/api/auth/login`, `/api/health`, and Swagger UI.

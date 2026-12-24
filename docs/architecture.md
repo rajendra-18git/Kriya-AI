@@ -1,4 +1,4 @@
-# TaskPilot AI — System Architecture
+# Kriya AI — System Architecture
 
 ## 1. Architectural Style
 

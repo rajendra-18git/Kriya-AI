@@ -1,14 +1,16 @@
-# TaskPilot AI
+# Kriya AI (క్రియ)
 
-> **Speak your tasks. Plan your day. Get things done.**
+> **Turn intentions into actions.** · *Speak. Plan. Focus. Achieve.*
 
 Built for the **Sarvam Year-End Hackathon 2026** (Dec 25–30, 2026) · Track: **Stop Procrastinating (Resolution 05)**.
+
+Kriya AI is a multilingual, voice-first productivity assistant powered by Sarvam AI. It transforms unstructured Telugu, English and mixed-language thoughts into actionable tasks, realistic daily schedules and focused work sessions, helping users overcome procrastination.
 
 ## Problem Statement
 Students and developers across India often think and speak in mixed languages like Telugu-English (Tenglish). Traditional productivity apps require rigid English form entry, ignore realistic daily capacity, and leave users stuck reorganizing tasks instead of starting them.
 
 ## Solution
-TaskPilot AI is a multilingual productivity assistant that:
+Kriya AI is a multilingual productivity assistant that:
 1. Captures voice or text naturally in **Telugu, English, or mixed Tenglish**.
 2. Transcribes speech via **Sarvam `saaras:v4` (`mode=codemix`)** with an editable transcript review step.
 3. Extracts multiple structured tasks in one **Sarvam `sarvam-105b`** strict JSON-schema call — without inventing deadlines.

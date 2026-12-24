@@ -1,7 +1,7 @@
-# TaskPilot AI — 8-Slide Hackathon Pitch Outline
+# Kriya AI — 8-Slide Hackathon Pitch Outline
 
-1. **TaskPilot AI — Introduction**
-   - *Visual:* Clean logo + tagline: *"Speak your tasks. Plan your day. Get things done."* + screenshot of Dashboard.
+1. **Kriya AI — Introduction**
+   - *Visual:* Clean logo + tagline: *"Turn intentions into actions. Speak. Plan. Focus. Achieve."* + screenshot of Dashboard.
    - *Speaker note:* Track: Stop Procrastinating (Resolution 05), Sarvam Year-End Hackathon 2026.
 
 2. **The Procrastination Problem**
@@ -10,7 +10,7 @@
 
 3. **Our Solution**
    - *Visual:* 4-step strip: Speak (Tenglish/TE/EN) → Preview & Edit → Deterministic Plan → Focus & Finish.
-   - *Speaker note:* TaskPilot AI removes starting friction while keeping the user in full control.
+   - *Speaker note:* Kriya AI removes starting friction while keeping the user in full control.
 
 4. **Live Product Workflow**
    - *Visual:* Voice note example (*"Repu morning Java practice cheyali, afternoon DBMS revise cheyali, evening project complete cheyali. Project important."*) → 3 extracted task cards → confirmed timeline.

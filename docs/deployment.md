@@ -1,4 +1,4 @@
-# TaskPilot AI — Deployment Guide
+# Kriya AI — Deployment Guide
 
 ## 1. Zero-Cost / Free-Tier Architecture Options
 

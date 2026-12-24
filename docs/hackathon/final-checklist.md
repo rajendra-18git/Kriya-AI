@@ -1,4 +1,4 @@
-# TaskPilot AI — Final Submission Checklist
+# Kriya AI — Final Submission Checklist
 
 ## Code & Automated Quality
 - [x] Full modular monolith architecture (`frontend/`, `backend/`, `docs/`, `scripts/`)

@@ -1,4 +1,4 @@
-# TaskPilot AI — Testing & Verification Plan
+# Kriya AI — Testing & Verification Plan
 
 ## 1. Phase 1 Smoke Tests (`scripts/smoke_test_sarvam.py`)
 

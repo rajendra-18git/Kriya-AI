@@ -95,7 +95,7 @@ def test_tts(api_key: str, language_code: str, text: str) -> None:
 
 def test_stt(api_key: str, audio_path: str) -> None:
     print(f"\n[Optional] Testing saaras:v4 STT ({audio_path})...")
-    boundary = f"----TaskPilot{uuid.uuid4().hex}"
+    boundary = f"----KriyaAI{uuid.uuid4().hex}"
     mime = mimetypes.guess_type(audio_path)[0] or "audio/wav"
     with open(audio_path, "rb") as f:
         audio_bytes = f.read()
