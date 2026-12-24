@@ -1,0 +1,29 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:taskpilot_test;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;DB_CLOSE_DELAY=-1
+    username: sa
+    password: ""
+    driver-class-name: org.h2.Driver
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: false
+
+app:
+  jwt:
+    secret: VGFza1BpbG90QUlUZXN0U2VjcmV0S2V5Rm9ySlVuaXRUZXN0aW5nMTIzNDU2Nzg5MDEyMzQ1Njc4OTA=
+    expiration-minutes: 60
+  sarvam:
+    api-key: ""
+    daily-request-limit: 100
+    requests-per-minute-limit: 60
+    stt-cost-per-minute-inr: 0.49
+    tts-cost-per-thousand-chars-inr: 2.00
+    briefing-cache-dir: target/test-briefing-cache
+    max-audio-seconds: 30
+    max-estimated-spend-inr: 50.00

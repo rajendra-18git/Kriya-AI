@@ -1,0 +1,67 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: taskpilot-ai-backend
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:taskpilot}
+    username: ${DB_USER:taskpilot}
+    password: ${DB_PASSWORD:change-me-local-password}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+        format_sql: false
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    locations: classpath:db/migration
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+    time-zone: UTC
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+
+app:
+  default-timezone: ${DEFAULT_TIMEZONE:Asia/Kolkata}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
+  jwt:
+    secret: ${JWT_SECRET:VGFza1BpbG90QUlMb2NhbERldlNlY3JldEtleUNoYW5nZU1lSW5Qcm9kdWN0aW9uMTIzNDU2Nzg5MA==}
+    expiration-minutes: ${JWT_EXPIRATION_MINUTES:1440}
+  sarvam:
+    api-key: ${SARVAM_API_KEY:}
+    base-url: ${SARVAM_BASE_URL:https://api.sarvam.ai}
+    stt-model: ${SARVAM_STT_MODEL:saaras:v4}
+    llm-model: ${SARVAM_LLM_MODEL:sarvam-105b}
+    tts-model: ${SARVAM_TTS_MODEL:bulbul:v4-flash}
+    tts-speaker: ${SARVAM_TTS_SPEAKER:simran_en_customer}
+    connect-timeout-ms: 5000
+    read-timeout-ms: ${SARVAM_TIMEOUT_MS:20000}
+    max-tokens: 900
+    temperature: 0.1
+    daily-request-limit: ${SARVAM_DAILY_REQUEST_LIMIT:50}
+    requests-per-minute-limit: ${SARVAM_RPM_LIMIT:10}
+    input-cost-per-million-inr: 15.00
+    output-cost-per-million-inr: 60.00
+    stt-cost-per-minute-inr: 0.49
+    tts-cost-per-thousand-chars-inr: 2.00
+    briefing-cache-dir: ${BRIEFING_CACHE_DIR:cache/briefings}
+    max-audio-seconds: ${SARVAM_MAX_AUDIO_SECONDS:30}
+    max-estimated-spend-inr: ${SARVAM_MAX_ESTIMATED_SPEND_INR:50.00}
