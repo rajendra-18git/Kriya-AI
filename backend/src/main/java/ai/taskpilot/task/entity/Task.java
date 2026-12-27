@@ -1,5 +1,7 @@
 package ai.taskpilot.task.entity;
 
+import ai.taskpilot.agent.entity.ActionType;
+import ai.taskpilot.agent.entity.ExecutionType;
 import ai.taskpilot.subtask.entity.Subtask;
 import ai.taskpilot.user.entity.User;
 import jakarta.persistence.CascadeType;
@@ -75,6 +77,17 @@ public class Task {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 24)
     private TaskSource source = TaskSource.MANUAL;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "execution_type", nullable = false, length = 24)
+    private ExecutionType executionType = ExecutionType.HUMAN_ONLY;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "action_type", nullable = false, length = 32)
+    private ActionType actionType = ActionType.NONE;
+
+    @Column(name = "execution_reason", length = 500)
+    private String executionReason;
 
     @Column(name = "completed_at")
     private Instant completedAt;
@@ -173,6 +186,15 @@ public class Task {
 
     public TaskSource getSource() { return source; }
     public void setSource(TaskSource source) { this.source = source; }
+
+    public ExecutionType getExecutionType() { return executionType != null ? executionType : ExecutionType.HUMAN_ONLY; }
+    public void setExecutionType(ExecutionType executionType) { this.executionType = executionType != null ? executionType : ExecutionType.HUMAN_ONLY; }
+
+    public ActionType getActionType() { return actionType != null ? actionType : ActionType.NONE; }
+    public void setActionType(ActionType actionType) { this.actionType = actionType != null ? actionType : ActionType.NONE; }
+
+    public String getExecutionReason() { return executionReason; }
+    public void setExecutionReason(String executionReason) { this.executionReason = executionReason; }
 
     public Instant getCompletedAt() { return completedAt; }
     public void setCompletedAt(Instant completedAt) { this.completedAt = completedAt; }

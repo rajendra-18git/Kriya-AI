@@ -29,7 +29,7 @@ export const settingsApi = {
   update: (payload: {
     name: string;
     timezone: string;
-    preferredLanguage: 'en-IN' | 'te-IN';
+    preferredLanguage: string;
     workingHoursStart: string;
     workingHoursEnd: string;
     breakMinutes: number;

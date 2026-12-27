@@ -2,134 +2,118 @@
 
 > **Turn intentions into actions.** · *Speak. Plan. Focus. Achieve.*
 
-Built for the **Sarvam Year-End Hackathon 2026** (Dec 25–30, 2026) · Track: **Stop Procrastinating (Resolution 05)**.
+Built for the **Sarvam Year-End Hackathon 2026** · Track: **Stop Procrastinating**
 
-Kriya AI is a multilingual, voice-first productivity assistant powered by Sarvam AI. It transforms unstructured Telugu, English and mixed-language thoughts into actionable tasks, realistic daily schedules and focused work sessions, helping users overcome procrastination.
+**Kriya AI** is a pan-Indian, multilingual personal execution agent powered by **Sarvam AI** (`saaras:v4`, `sarvam-105b`, `bulbul:v4-flash`), **Spring Boot**, **React + TypeScript**, and **Supabase PostgreSQL**. It doesn't just organize your tasks — it helps you actually get them done.
 
-## Problem Statement
-Students and developers across India often think and speak in mixed languages like Telugu-English (Tenglish). Traditional productivity apps require rigid English form entry, ignore realistic daily capacity, and leave users stuck reorganizing tasks instead of starting them.
+## Problem & Track Relevance
+Students and developers across India think and speak naturally in mixed languages (Tenglish, Hinglish, Tanglish, Kanglish, etc.), yet traditional productivity tools force rigid English form entry and leave users stuck reorganizing tasks instead of starting them. Kriya AI turns unstructured multilingual thoughts into:
+1. Structured, actionable tasks (without inventing deadlines).
+2. Ready-to-review AI deliverables via **6 Action Agent tools** (emails, reports, study guides + quizzes, summaries, task breakdowns, `.ics` calendar exports).
+3. Realistic, conflict-free daily schedules using a **deterministic Java engine** (0 AI credits).
+4. Distraction-free **Focus Mode** with a persisted countdown timer and first actionable subtask.
+5. Spoken daily briefings in **11 Indian languages + English** cached by SHA-256 hash.
 
-## Solution
-Kriya AI is a multilingual productivity assistant that:
-1. Captures voice or text naturally in **Telugu, English, or mixed Tenglish**.
-2. Transcribes speech via **Sarvam `saaras:v4` (`mode=codemix`)** with an editable transcript review step.
-3. Extracts multiple structured tasks in one **Sarvam `sarvam-105b`** strict JSON-schema call — without inventing deadlines.
-4. Generates realistic, conflict-free daily schedules using a **deterministic Java engine** (zero AI cost).
-5. Suggests consent-based **smart rescheduling** when planned slots elapse.
-6. Reduces starting friction with an **anti-procrastination Focus Mode** (first incomplete subtask + persisted countdown timer that never auto-completes unfinished tasks).
-7. Delivers on-demand **English & Telugu daily voice briefings** via **Sarvam `bulbul:v4-flash`**, cached on disk by SHA-256 hash.
+## Live Verification Highlights (December 27, 2026)
+- **`sarvam-105b` Task Extraction:** **11 / 11 languages verified LIVE** (`en-IN`, `te-IN`, `hi-IN`, `ta-IN`, `kn-IN`, `ml-IN`, `bn-IN`, `mr-IN`, `gu-IN`, `pa-IN`, `od-IN`)
+- **`bulbul:v4-flash` TTS Daily Briefings:** **11 / 11 languages verified LIVE** with SHA-256 audio caching
+- **Action Agent Tools:** **6 / 6 tools verified LIVE** against Supabase PostgreSQL `17.12` JSONB columns
+- **Automated Tests:** **51 / 51 backend Maven tests PASS** · **3 / 3 frontend Vitest tests PASS** · clean Vite production build
+- See full proof in [`docs/language-verification.md`](docs/language-verification.md) and [`docs/hackathon-readiness.md`](docs/hackathon-readiness.md).
 
-## Key Features
-- **Multilingual AI Task Capture** (`MediaRecorder` ≤ 30s, auto-stop, playback preview, discard/re-record, editable transcript & extracted preview cards)
-- **Task & Subtask Management** (`Today`, `Upcoming`, `Completed`, `Overdue`, `Unscheduled`, search, filters, sorting, bulk creation, dynamic deadline-based overdue logic)
-- **Deterministic Daily Planner** (working hours, breaks, priorities, deadlines, preferred windows, no overlaps, unscheduled explanations, user confirmation required)
-- **Smart Rescheduling** (elapsed unfinished blocks, deadline conflict warnings, next-day fallback, `Accept` / `Edit` / `Reject`)
-- **Focus Mode** (recommended next task, first incomplete subtask, Quick Start 10m, accurate tab-independent timer persisted in DB)
-- **Daily Voice Briefing** (local EN/TE templates, cached audio, written fallback when TTS is unavailable)
-- **Security & Budget Guardrails** (JWT + BCrypt, user-level data isolation, RPM/daily/INR spend limits, manual fallback everywhere)
-- **Light & Dark Modes**, responsive desktop/tablet/mobile layout, EN/TE interface translations
-
-## Sarvam AI Integration
-
-| Capability | Model | Endpoint | Notes |
-| :--- | :--- | :--- | :--- |
-| Speech-to-Text | `saaras:v4` | `POST /speech-to-text` | `multipart/form-data`, `mode=codemix`, auto language detect, ≤ 30s |
-| Task Extraction | `sarvam-105b` | `POST /v2/chat/completions` | Strict `json_schema` mode, single call extracts multiple tasks |
-| Text-to-Speech | `bulbul:v4-flash` | `POST /text-to-speech` | `en-IN` / `te-IN`, base64 WAV cached by SHA-256 hash |
-
-All Sarvam requests run **exclusively on the Spring Boot backend** using `api-subscription-key: ${SARVAM_API_KEY}`.
-
-## Tech Stack
-- **Frontend:** React 19, TypeScript, Vite 6, Tailwind CSS v4, Lucide React, React Router, Vitest
-- **Backend:** Java 21 target, Spring Boot 3.5.16, Spring Security (JWT + BCrypt), Spring Data JPA, Spring `RestClient`, Bean Validation, Swagger/OpenAPI, Maven Wrapper
-- **Database:** PostgreSQL 16 + Flyway (`V1__init_schema.sql`, `V2__phase4_features.sql`), UTC `TIMESTAMPTZ`
-- **Deployment:** Multi-stage Dockerfiles, Nginx, Docker Compose
+## Demo Recordings (H.264 MP4)
+- [`docs/recordings/01-landing-languages-login.mp4`](docs/recordings/01-landing-languages-login.mp4) — Landing page, 24-language selector & Sign In
+- [`docs/recordings/02-register-planner-agent-briefing.mp4`](docs/recordings/02-register-planner-agent-briefing.mp4) — Registration, Daily Planner, Action Agent `.ics` & live Bulbul TTS
+- [`docs/recordings/03-light-mode-full-walkthrough.mp4`](docs/recordings/03-light-mode-full-walkthrough.mp4) — Full Light Mode walkthrough
+- [`docs/recordings/04-light-mode-action-agent-fixed.mp4`](docs/recordings/04-light-mode-action-agent-fixed.mp4) — Light Mode Action Agent with all 6 visible tools
 
 ## System Architecture
 
 ```mermaid
 flowchart LR
-    UI["React + TS + Vite\n(MediaRecorder + Audio Player)"] -->|REST + JWT| API["Spring Boot 3.5 Modular Monolith\n(Security, Tasks, Planner, Focus, Briefing)"]
-    API --> PG[("PostgreSQL 16\n(Flyway, UTC)")]
-    API --> CACHE[("SHA-256 Briefing\nAudio Cache")]
-    API -->|api-subscription-key| STT["Sarvam saaras:v4\n/speech-to-text"]
-    API -->|api-subscription-key| LLM["Sarvam sarvam-105b\n/v2/chat/completions"]
-    API -->|api-subscription-key| TTS["Sarvam bulbul:v4-flash\n/text-to-speech"]
+    U[User Browser / Mobile] --> FE[React + TypeScript + Vite]
+    FE -->|REST + JWT| BE[Spring Boot 3.5.16 Modular Monolith]
+    BE --> DB[(Supabase PostgreSQL 17.12 + Flyway V1-V3)]
+    BE -->|api-subscription-key| STT[Sarvam saaras:v4 STT]
+    BE -->|api-subscription-key| LLM[Sarvam sarvam-105b LLM]
+    BE -->|api-subscription-key| TTS[Sarvam bulbul:v4-flash TTS]
+    BE --> DET[Deterministic Java Scheduler + .ics Generator]
 ```
 
-## User Workflow
+## Kriya Action Agent Workflow
 
 ```mermaid
-flowchart LR
-    A["Speak or Type\n(TE / EN / Tenglish)"] --> B["Review Transcript\n(saaras:v4)"]
-    B --> C["Edit Task Preview\n(sarvam-105b)"]
-    C --> D["Save via Bulk API"]
-    D --> E["Generate & Confirm Plan\n(Java Engine)"]
-    E --> F["Focus Mode & Progress\n(Persisted Timer)"]
-    F --> G["Smart Reschedule /\nCached Voice Briefing"]
+flowchart TD
+    IN[Voice or Text in Any Supported Language] --> STT[Saaras v4 Auto-Detect / Explicit]
+    STT --> EXT[Sarvam 105B Extraction + Classification]
+    EXT --> PREV[Editable Task Preview]
+    PREV -->|Human Task| PLAN[Deterministic Daily Planner -> Focus Mode]
+    PREV -->|AI / Hybrid Task| ORCH[ActionOrchestratorService]
+    ORCH --> REG[Allow-listed ActionToolRegistry]
+    REG --> T1[DRAFT_EMAIL]
+    REG --> T2[DRAFT_DOCUMENT]
+    REG --> T3[BREAK_DOWN_TASK]
+    REG --> T4[CREATE_STUDY_GUIDE + Quiz]
+    REG --> T5[SUMMARIZE_TEXT]
+    REG --> T6[CREATE_CALENDAR_EVENT .ics]
+    T1 & T2 & T3 & T4 & T5 & T6 --> APP[User Review & Approval -> Supabase JSONB]
 ```
 
-## Local Setup
+## Sarvam AI Integration Source Map
 
-### 1. Environment Variables
-```powershell
-Copy-Item .env.example .env
-```
-Configure `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `JWT_SECRET`, and `SARVAM_API_KEY` (never commit `.env`).
+| Capability | Model | Endpoint | Source File |
+| :--- | :--- | :--- | :--- |
+| Speech-to-Text | `saaras:v4` | `POST /speech-to-text` | `backend/src/main/java/ai/taskpilot/ai/service/SpeechToTextServiceImpl.java` |
+| Task Extraction & Classification | `sarvam-105b` | `POST /v2/chat/completions` | `backend/src/main/java/ai/taskpilot/ai/service/TaskExtractionServiceImpl.java` |
+| Action Agent Tools | `sarvam-105b` | `POST /v2/chat/completions` | `backend/src/main/java/ai/taskpilot/agent/tool/*.java` |
+| Text-to-Speech Briefings | `bulbul:v4-flash` | `POST /text-to-speech` | `backend/src/main/java/ai/taskpilot/briefing/service/BriefingServiceImpl.java` |
+| Shared Client | — | `api-subscription-key` env auth | `backend/src/main/java/ai/taskpilot/ai/client/SarvamAiClient.java` |
 
-### 2. Run with Docker Compose
-```powershell
-docker compose up --build
-```
-Frontend: `http://localhost` · API: `http://localhost:8080/api` · Swagger: `http://localhost:8080/swagger-ui.html` · Health: `http://localhost:8080/api/health`
+## Verified Pan-Indian Language Support
 
-### 3. Run Locally Without Docker
-**Backend (requires PostgreSQL 16+):**
-```powershell
-$env:JAVA_HOME = 'C:\Program Files\Java\jdk-26.0.2'
-cd backend
-.\mvnw.cmd spring-boot:run
-```
+| Code | Language | `saaras:v4` STT | `sarvam-105b` Live | `bulbul:v4-flash` Live | UI i18n |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| `en-IN` | English (India) | Docs | ✅ PASS | ✅ PASS | ✅ |
+| `te-IN` | Telugu (Tenglish) | Docs | ✅ PASS | ✅ PASS | ✅ |
+| `hi-IN` | Hindi (Hinglish) | Docs | ✅ PASS | ✅ PASS | ✅ |
+| `ta-IN` | Tamil (Tanglish) | Docs | ✅ PASS | ✅ PASS | — |
+| `kn-IN` | Kannada (Kanglish) | Docs | ✅ PASS | ✅ PASS | — |
+| `ml-IN` | Malayalam (Manglish) | Docs | ✅ PASS | ✅ PASS | — |
+| `bn-IN` | Bengali (Benglish) | Docs | ✅ PASS | ✅ PASS | — |
+| `mr-IN` | Marathi | Docs | ✅ PASS | ✅ PASS | — |
+| `gu-IN` | Gujarati | Docs | ✅ PASS | ✅ PASS | — |
+| `pa-IN` | Punjabi | Docs | ✅ PASS | ✅ PASS | — |
+| `od-IN` | Odia | Docs | ✅ PASS | ✅ PASS | — |
 
-**Frontend:**
-```powershell
-cd frontend
-npm.cmd install
-npm.cmd run dev
-```
-Open `http://localhost:5173`.
+12 additional `saaras:v4` languages (`as-IN`, `ur-IN`, `ne-IN`, `kok-IN`, `ks-IN`, `sd-IN`, `sa-IN`, `sat-IN`, `mni-IN`, `brx-IN`, `mai-IN`, `doi-IN`) are registered in `LanguageRegistry.java` with graceful written fallback when Bulbul TTS is unavailable.
 
-## Running Tests
-```powershell
-# Backend (JUnit 5 + Mockito + Spring Boot MockMvc)
-cd backend
-.\mvnw.cmd test
+## Quick Start (Local with Supabase PostgreSQL)
 
-# Frontend (TypeScript + Vite build + Vitest)
-cd frontend
-npm.cmd run build
-npm.cmd test
-```
+1. Copy `.env.example` → `.env` and fill in your **Supabase Session Pooler** (`DB_URL`, `DB_USER`, `DB_PASSWORD`, `sslmode=require`), `SARVAM_API_KEY`, and `JWT_SECRET`. *(Never commit `.env`.)*
+2. **Start Backend** (auto-loads `.env` via Spring Boot `spring.config.import` and applies Flyway `V1`–`V3`):
+   ```powershell
+   cd backend
+   .\mvnw.cmd spring-boot:run
+   ```
+   Verify: `http://localhost:8080/api/health` and Swagger UI at `http://localhost:8080/swagger-ui.html`.
+3. **Start Frontend:**
+   ```powershell
+   cd frontend
+   npm install
+   npm run dev
+   ```
+4. **Run Tests:**
+   ```powershell
+   cd backend && .\mvnw.cmd test
+   cd frontend && npm test
+   ```
 
-Latest verified results: **Backend 22/22 passed**, **Frontend 3/3 passed**, **Vite build passed in 1.47s** (see [docs/test-report.md](docs/test-report.md)).
-
-## Screenshots
-Screenshot folder ready at `docs/screenshots/` — live captures will be added after connecting local PostgreSQL and `SARVAM_API_KEY`.
+## Security & Cost Protection
+- Backend-only `SARVAM_API_KEY` (never exposed to browser, logs, or Git).
+- BCrypt password hashing + stateless JWT + strict per-user ownership checks (`findByIdAndUserId`).
+- Allow-listed `ActionToolRegistry` (no arbitrary code, shell, or SQL execution).
+- Rate limiting (`AiRateLimiter`), daily request/spend caps, SHA-256 TTS caching, and deterministic Java scheduling/calendar export.
 
 ## Known Limitations
-- Live PostgreSQL execution, real Sarvam API smoke tests, and screenshots require configuring PostgreSQL and `SARVAM_API_KEY` on the host machine.
-- In-memory sliding-window AI rate limiter is designed for single-node hackathon deployment.
-
-## Future Roadmap
-- Google Calendar two-way sync
-- Additional Indian languages (Hindi, Tamil, Kannada, Malayalam)
-- Recurring task templates & distributed rate limiting
-
-## Documentation
-- [System Architecture](docs/architecture.md)
-- [Database Schema & ER Diagram](docs/database-schema.md)
-- [REST API Contracts](docs/api-contracts.md)
-- [Sarvam AI Integration & Budget](docs/sarvam-integration.md)
-- [Deployment Guide](docs/deployment.md)
-- [QA & Test Report](docs/test-report.md)
-- Hackathon Folder: [Submission](docs/hackathon/submission.md) · [Demo Script](docs/hackathon/demo-script.md) · [Pitch Outline](docs/hackathon/pitch-outline.md) · [Final Checklist](docs/hackathon/final-checklist.md)
+- Live `saaras:v4` audio clip verification was not part of the automated CLI suite (browser `MediaRecorder` + multipart endpoint are wired and unit-tested).
+- Not yet deployed to a public URL (ready for free-tier frontend + Spring Boot container hosting connected to existing Supabase PostgreSQL).

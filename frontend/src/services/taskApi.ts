@@ -62,9 +62,14 @@ export const taskApi = {
       body: JSON.stringify({ completed }),
     }),
 
-  extractFromText: (text: string, source: TaskSource = 'AI_TEXT') =>
+  extractFromText: (
+    text: string,
+    source: TaskSource = 'AI_TEXT',
+    inputLanguage?: string,
+    responseLanguage?: string
+  ) =>
     apiRequest<ExtractTasksResponse>('/ai/extract-tasks', {
       method: 'POST',
-      body: JSON.stringify({ text, source }),
+      body: JSON.stringify({ text, source, inputLanguage, responseLanguage }),
     }),
 };

@@ -1,5 +1,7 @@
 package ai.taskpilot.task.dto;
 
+import ai.taskpilot.agent.entity.ActionType;
+import ai.taskpilot.agent.entity.ExecutionType;
 import ai.taskpilot.task.entity.TaskPriority;
 import ai.taskpilot.task.entity.TimeWindow;
 import jakarta.validation.constraints.Max;
@@ -31,6 +33,26 @@ public record TaskUpdateRequest(
         Integer estimatedDurationMinutes,
 
         @Size(max = 20, message = "Maximum 20 subtasks allowed per task")
-        List<@NotBlank @Size(max = 200) String> subtasks
+        List<@NotBlank @Size(max = 200) String> subtasks,
+
+        ExecutionType executionType,
+
+        ActionType actionType,
+
+        @Size(max = 500, message = "Execution reason must not exceed 500 characters")
+        String executionReason
 ) {
+    public TaskUpdateRequest(
+            String title,
+            String description,
+            TaskPriority priority,
+            Instant deadline,
+            LocalDate preferredDate,
+            TimeWindow preferredTimeWindow,
+            Integer estimatedDurationMinutes,
+            List<String> subtasks
+    ) {
+        this(title, description, priority, deadline, preferredDate, preferredTimeWindow,
+                estimatedDurationMinutes, subtasks, null, null, null);
+    }
 }

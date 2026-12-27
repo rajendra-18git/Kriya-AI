@@ -9,7 +9,7 @@ export interface User {
   name: string;
   email: string;
   timezone: string;
-  preferredLanguage: 'en-IN' | 'te-IN';
+  preferredLanguage: string;
   workingHoursStart: string;
   workingHoursEnd: string;
   breakMinutes: number;
@@ -73,6 +73,9 @@ export interface ExtractedTask {
 export interface ExtractTasksResponse {
   tasks: ExtractedTask[];
   clarifications: string[];
+  inputLanguage?: string;
+  detectedLanguage?: string;
+  responseLanguage?: string;
 }
 
 export interface TaskCreatePayload {

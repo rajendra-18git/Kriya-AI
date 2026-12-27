@@ -8,6 +8,8 @@ import ai.taskpilot.ai.entity.AiUsage;
 import ai.taskpilot.ai.repository.AiUsageRepository;
 import ai.taskpilot.config.SarvamProperties;
 import ai.taskpilot.exception.ApiException;
+import ai.taskpilot.language.LanguageCapability;
+import ai.taskpilot.language.LanguageRegistry;
 import ai.taskpilot.security.AiRateLimiter;
 import ai.taskpilot.user.entity.User;
 import ai.taskpilot.user.repository.UserRepository;
@@ -39,6 +41,7 @@ public class SpeechToTextServiceImpl implements SpeechToTextService {
     private final UserRepository userRepository;
     private final AiRateLimiter rateLimiter;
     private final SarvamProperties properties;
+    private final LanguageRegistry languageRegistry;
     private final Clock clock;
 
     public SpeechToTextServiceImpl(
@@ -49,11 +52,25 @@ public class SpeechToTextServiceImpl implements SpeechToTextService {
             SarvamProperties properties,
             Clock clock
     ) {
+        this(sarvamAiClient, aiUsageRepository, userRepository, rateLimiter, properties, new LanguageRegistry(), clock);
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public SpeechToTextServiceImpl(
+            SarvamAiClient sarvamAiClient,
+            AiUsageRepository aiUsageRepository,
+            UserRepository userRepository,
+            AiRateLimiter rateLimiter,
+            SarvamProperties properties,
+            LanguageRegistry languageRegistry,
+            Clock clock
+    ) {
         this.sarvamAiClient = sarvamAiClient;
         this.aiUsageRepository = aiUsageRepository;
         this.userRepository = userRepository;
         this.rateLimiter = rateLimiter;
         this.properties = properties;
+        this.languageRegistry = languageRegistry;
         this.clock = clock;
     }
 
@@ -96,7 +113,10 @@ public class SpeechToTextServiceImpl implements SpeechToTextService {
         }
 
         String safeMode = (mode == null || mode.isBlank()) ? "codemix" : mode.trim();
-        String safeLang = (languageCode == null || languageCode.isBlank()) ? "unknown" : languageCode.trim();
+        String safeLang = languageRegistry.resolveSttLanguageCode(languageCode);
+        if (safeLang == null) {
+            throw ApiException.badRequest("Unsupported speech recognition language code: " + languageCode);
+        }
 
         SarvamSttResult result = sarvamAiClient.transcribeAudio(bytes, file.getOriginalFilename(), safeLang, safeMode);
 
@@ -107,7 +127,22 @@ public class SpeechToTextServiceImpl implements SpeechToTextService {
             throw ApiException.unprocessable("No speech could be transcribed from the recording. Please try speaking again or type manually.");
         }
 
-        return new TranscribeResponse(result.transcript(), result.detectedLanguage(), durationSec, result.model());
+        String detectedCode = (result.detectedLanguage() == null || result.detectedLanguage().isBlank())
+                ? safeLang
+                : result.detectedLanguage();
+        LanguageCapability cap = languageRegistry.findByCode(detectedCode).orElse(null);
+
+        return new TranscribeResponse(
+                result.transcript(),
+                detectedCode,
+                cap != null ? cap.name() : detectedCode,
+                cap != null ? cap.nativeName() : detectedCode,
+                safeLang,
+                cap != null && cap.llmSupported(),
+                cap != null && cap.ttsSupported(),
+                durationSec,
+                result.model()
+        );
     }
 
     private void enforceLimits(UUID userId) {
@@ -119,7 +154,7 @@ public class SpeechToTextServiceImpl implements SpeechToTextService {
         }
         if (properties.maxEstimatedSpendInr() != null && properties.maxEstimatedSpendInr().compareTo(BigDecimal.ZERO) > 0) {
             BigDecimal spend = aiUsageRepository.sumEstimatedCostByUserId(userId);
-            if (spend.compareTo(properties.maxEstimatedSpendInr()) >= 0) {
+            if (spend != null && spend.compareTo(properties.maxEstimatedSpendInr()) >= 0) {
                 throw ApiException.tooManyRequests("Estimated AI budget limit reached. Please use manual entry or deterministic planning.");
             }
         }

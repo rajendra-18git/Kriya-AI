@@ -12,6 +12,7 @@ import { DashboardPage } from './pages/DashboardPage';
 const TasksPage = lazy(() => import('./pages/TasksPage').then((m) => ({ default: m.TasksPage })));
 const PlannerPage = lazy(() => import('./pages/PlannerPage').then((m) => ({ default: m.PlannerPage })));
 const FocusPage = lazy(() => import('./pages/FocusPage').then((m) => ({ default: m.FocusPage })));
+const ActionAgentPage = lazy(() => import('./pages/ActionAgentPage').then((m) => ({ default: m.ActionAgentPage })));
 const SettingsPage = lazy(() => import('./pages/SettingsPage').then((m) => ({ default: m.SettingsPage })));
 
 function PageFallback() {
@@ -49,6 +50,7 @@ export default function App() {
                   <Route path="/dashboard" element={<DashboardPage />} />
                   <Route path="/tasks" element={<TasksPage />} />
                   <Route path="/planner" element={<PlannerPage />} />
+                  <Route path="/agent" element={<ActionAgentPage />} />
                   <Route path="/focus" element={<FocusPage />} />
                   <Route path="/settings" element={<SettingsPage />} />
                 </Route>

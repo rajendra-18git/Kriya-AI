@@ -1,5 +1,7 @@
 package ai.taskpilot.task.dto;
 
+import ai.taskpilot.agent.entity.ActionType;
+import ai.taskpilot.agent.entity.ExecutionType;
 import ai.taskpilot.subtask.dto.SubtaskResponse;
 import ai.taskpilot.task.entity.TaskPriority;
 import ai.taskpilot.task.entity.TaskSource;
@@ -23,6 +25,9 @@ public record TaskResponse(
         boolean durationAiEstimated,
         boolean priorityAiEstimated,
         TaskSource source,
+        ExecutionType executionType,
+        ActionType actionType,
+        String executionReason,
         boolean overdue,
         Instant completedAt,
         Instant createdAt,

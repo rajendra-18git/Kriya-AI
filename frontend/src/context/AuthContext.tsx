@@ -24,7 +24,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState<boolean>(Boolean(getStoredToken()));
   const [language, setLanguageState] = useState<LangCode>(() => {
     const saved = localStorage.getItem('taskpilot_lang');
-    return saved === 'te-IN' ? 'te-IN' : 'en-IN';
+    return saved || 'en-IN';
   });
 
   const logout = useCallback(() => {
@@ -53,7 +53,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       .then((profile) => {
         if (!active) return;
         setUser(profile);
-        if (profile.preferredLanguage === 'te-IN' || profile.preferredLanguage === 'en-IN') {
+        if (profile.preferredLanguage) {
           setLanguage(profile.preferredLanguage);
         }
       })

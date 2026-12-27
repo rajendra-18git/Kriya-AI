@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { KriyaLogo } from '../components/KriyaLogo';
+import { SearchableLanguageSelect } from '../components/SearchableLanguageSelect';
+import { AUTO_LANG_CODE, getStoredLang, setStoredLang } from '../utils/languages';
 
 const PRIORITY_LEVELS = ['High', 'Medium', 'Low'] as const;
 
@@ -10,6 +12,9 @@ export function LandingPage() {
   const [secondsLeft, setSecondsLeft] = useState(1500);
   const [timerRunning, setTimerRunning] = useState(false);
   const [audioPreviewOn, setAudioPreviewOn] = useState(false);
+  const [selectedLang, setSelectedLang] = useState<string>(() =>
+    getStoredLang('kriya_input_lang', AUTO_LANG_CODE)
+  );
   const intervalRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -77,7 +82,20 @@ export function LandingPage() {
             </a>
           </div>
 
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3">
+            <div className="hidden w-40 sm:block">
+              <SearchableLanguageSelect
+                aria-label="Preview language"
+                value={selectedLang}
+                onChange={(code) => {
+                  setSelectedLang(code);
+                  setStoredLang('kriya_input_lang', code);
+                }}
+                mode="stt"
+                includeAuto
+                compact
+              />
+            </div>
             <Link
               to="/login"
               className="py-2 text-[15px] font-semibold text-[#17152B] transition hover:text-[#4A3BC4]"

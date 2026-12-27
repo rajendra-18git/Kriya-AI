@@ -32,7 +32,8 @@ describe('Kriya AI Frontend Tests', () => {
       </ThemeProvider>
     );
 
-    expect(await screen.findByRole('heading', { name: /Sign in/i })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /Welcome back/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Sign in/i })).toBeInTheDocument();
   });
 
   it('extracts preview tasks, allows editing, saves via bulk API, and keeps mic disabled', async () => {

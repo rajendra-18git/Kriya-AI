@@ -47,9 +47,10 @@ public class SarvamAiClient {
             );
         }
 
-        Map<String, Object> responseFormat = (jsonSchema != null && !jsonSchema.isEmpty())
-                ? Map.of("type", "json_schema", "json_schema", jsonSchema)
-                : Map.of("type", "json_object");
+        // Use json_object mode: live testing showed sarvam-105b returns compact, reliable JSON
+        // with finish_reason=stop in json_object mode, whereas strict json_schema triggers truncation
+        // and missing-field artifacts. All responses remain strictly validated by typed Java DTOs.
+        Map<String, Object> responseFormat = Map.of("type", "json_object");
 
         Map<String, Object> body = Map.of(
                 "model", properties.llmModel(),
@@ -84,6 +85,11 @@ public class SarvamAiClient {
             if (content == null || content.isBlank()) {
                 throw new SarvamException(HttpStatus.BAD_GATEWAY, "SARVAM_EMPTY_RESPONSE", "Sarvam AI returned empty message content");
             }
+            String finishReason = choices.get(0).path("finish_reason").asText("");
+            if ("length".equalsIgnoreCase(finishReason)) {
+                log.warn("Sarvam AI response was truncated at max_tokens={}", properties.maxTokens());
+            }
+            content = sanitizeJsonContent(content);
 
             JsonNode usage = response.path("usage");
             int promptTokens = usage.path("prompt_tokens").asInt(0);
@@ -204,6 +210,29 @@ public class SarvamAiClient {
                     ex
             );
         }
+    }
+
+    /**
+     * Cleans common LLM JSON wrappers (<think>...</think>, markdown fences, or surrounding prose)
+     * without inventing or altering JSON fields.
+     */
+    static String sanitizeJsonContent(String raw) {
+        if (raw == null) {
+            return "";
+        }
+        String cleaned = raw.replaceAll("(?s)<think>.*?</think>", "").trim();
+        if (cleaned.startsWith("```")) {
+            cleaned = cleaned.replaceFirst("^```(?:json)?\\s*", "");
+            cleaned = cleaned.replaceFirst("\\s*```$", "").trim();
+        }
+        if (!cleaned.startsWith("{")) {
+            int start = cleaned.indexOf('{');
+            int end = cleaned.lastIndexOf('}');
+            if (start >= 0 && end > start) {
+                cleaned = cleaned.substring(start, end + 1).trim();
+            }
+        }
+        return cleaned;
     }
 
     private SarvamException mapHttpError(RestClientResponseException ex) {

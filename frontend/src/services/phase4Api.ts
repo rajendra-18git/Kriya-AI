@@ -4,6 +4,11 @@ import type { ScheduleBlock, TaskPriority } from '../types';
 export interface TranscribeResponse {
   transcript: string;
   detectedLanguage: string;
+  detectedLanguageName?: string;
+  detectedLanguageNativeName?: string;
+  inputLanguageRequested?: string;
+  llmSupported?: boolean;
+  ttsSupported?: boolean;
   durationSeconds: number;
   model: string;
 }
@@ -71,16 +76,24 @@ export interface BriefingResponse {
   mimeType: string | null;
   cached: boolean;
   audioAvailable: boolean;
+  ttsSupported?: boolean;
+  fallbackSpokenLanguage?: string | null;
+  fallbackSpokenLanguageName?: string | null;
   model: string;
   fallbackMessage: string | null;
 }
 
 export const phase4Api = {
-  transcribeAudio: (blob: Blob, durationSeconds: number, filename = 'recording.webm') => {
+  transcribeAudio: (
+    blob: Blob,
+    durationSeconds: number,
+    filename = 'recording.webm',
+    languageCode = 'unknown'
+  ) => {
     const form = new FormData();
     form.append('file', blob, filename);
     form.append('durationSeconds', String(durationSeconds.toFixed(1)));
-    form.append('languageCode', 'unknown');
+    form.append('languageCode', languageCode || 'unknown');
     form.append('mode', 'codemix');
     return apiRequest<TranscribeResponse>('/ai/transcribe', {
       method: 'POST',
@@ -129,13 +142,13 @@ export const phase4Api = {
       body: JSON.stringify({ markTaskCompleted }),
     }),
 
-  getWrittenBriefing: (language: 'en-IN' | 'te-IN', date?: string) =>
+  getWrittenBriefing: (language: string, date?: string) =>
     apiRequest<BriefingResponse>('/briefing/text', {
       method: 'POST',
       body: JSON.stringify({ language, date }),
     }),
 
-  getAudioBriefing: (language: 'en-IN' | 'te-IN', date?: string) =>
+  getAudioBriefing: (language: string, date?: string) =>
     apiRequest<BriefingResponse>('/briefing/audio', {
       method: 'POST',
       body: JSON.stringify({ language, date }),

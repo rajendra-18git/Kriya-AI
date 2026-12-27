@@ -1,5 +1,7 @@
 package ai.taskpilot.task.service;
 
+import ai.taskpilot.agent.entity.ActionType;
+import ai.taskpilot.agent.entity.ExecutionType;
 import ai.taskpilot.common.PageResponse;
 import ai.taskpilot.common.TimezoneUtils;
 import ai.taskpilot.exception.ApiException;
@@ -140,6 +142,15 @@ public class TaskServiceImpl implements TaskService {
         if (request.subtasks() != null) {
             task.replaceSubtasks(request.subtasks());
         }
+        if (request.executionType() != null) {
+            task.setExecutionType(request.executionType());
+        }
+        if (request.actionType() != null) {
+            task.setActionType(request.actionType());
+        }
+        if (request.executionReason() != null) {
+            task.setExecutionReason(trimToNull(request.executionReason()));
+        }
         return taskMapper.toResponse(taskRepository.save(task));
     }
 
@@ -178,6 +189,9 @@ public class TaskServiceImpl implements TaskService {
         task.setDurationAiEstimated(Boolean.TRUE.equals(req.durationEstimated()));
         task.setPriorityAiEstimated(Boolean.TRUE.equals(req.priorityEstimated()));
         task.setSource(req.source() != null ? req.source() : TaskSource.MANUAL);
+        task.setExecutionType(req.executionType() != null ? req.executionType() : ExecutionType.HUMAN_ONLY);
+        task.setActionType(req.actionType() != null ? req.actionType() : ActionType.NONE);
+        task.setExecutionReason(trimToNull(req.executionReason()));
         task.replaceSubtasks(req.subtasks());
         return task;
     }

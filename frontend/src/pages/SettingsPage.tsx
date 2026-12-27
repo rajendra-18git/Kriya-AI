@@ -6,6 +6,8 @@ import { settingsApi } from '../services/plannerApi';
 import { phase4Api, type AiUsageSummary } from '../services/phase4Api';
 import { t } from '../utils/i18n';
 import { ErrorBanner } from '../components/Feedback';
+import { SearchableLanguageSelect } from '../components/SearchableLanguageSelect';
+import { getStoredLang, setStoredLang } from '../utils/languages';
 
 const TIMEZONES = ['Asia/Kolkata', 'UTC', 'America/New_York', 'America/Los_Angeles', 'Europe/London', 'Asia/Singapore'];
 
@@ -15,7 +17,10 @@ export function SettingsPage() {
 
   const [name, setName] = useState(user?.name || '');
   const [timezone, setTimezone] = useState(user?.timezone || 'Asia/Kolkata');
-  const [preferredLanguage, setPreferredLanguage] = useState<'en-IN' | 'te-IN'>(user?.preferredLanguage || 'en-IN');
+  const [preferredLanguage, setPreferredLanguage] = useState<string>(user?.preferredLanguage || 'en-IN');
+  const [responseLanguage, setResponseLanguage] = useState<string>(() =>
+    getStoredLang('kriya_response_lang', user?.preferredLanguage || 'en-IN')
+  );
   const [workingHoursStart, setWorkingHoursStart] = useState(user?.workingHoursStart?.slice(0, 5) || '09:00');
   const [workingHoursEnd, setWorkingHoursEnd] = useState(user?.workingHoursEnd?.slice(0, 5) || '18:00');
   const [breakMinutes, setBreakMinutes] = useState(user?.breakMinutes ?? 10);
@@ -44,6 +49,8 @@ export function SettingsPage() {
       });
       setUser(updated);
       setLanguage(updated.preferredLanguage);
+      setStoredLang('kriya_ui_lang', updated.preferredLanguage);
+      setStoredLang('kriya_response_lang', responseLanguage);
       setSaved(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to save settings');
@@ -85,17 +92,22 @@ export function SettingsPage() {
           />
         </label>
 
-        <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
-          Preferred language
-          <select
-            value={preferredLanguage}
-            onChange={(e) => setPreferredLanguage(e.target.value as 'en-IN' | 'te-IN')}
-            className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950"
-          >
-            <option value="en-IN">English (India)</option>
-            <option value="te-IN">తెలుగు (Telugu)</option>
-          </select>
-        </label>
+        <SearchableLanguageSelect
+          label="Interface language (UI translations)"
+          value={preferredLanguage}
+          onChange={(code) => setPreferredLanguage(code)}
+          mode="ui"
+        />
+
+        <SearchableLanguageSelect
+          label="AI response language (independent of input)"
+          value={responseLanguage}
+          onChange={(code) => {
+            setResponseLanguage(code);
+            setStoredLang('kriya_response_lang', code);
+          }}
+          mode="llm"
+        />
 
         <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
           Timezone

@@ -54,7 +54,7 @@ public class AiController {
     }
 
     @PostMapping(value = "/transcribe", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    @Operation(summary = "Transcribe Telugu, English, or mixed-language audio using Sarvam saaras:v4")
+    @Operation(summary = "Transcribe pan-Indian or mixed-language audio using Sarvam saaras:v4 (auto-detect or explicit code)")
     public ResponseEntity<TranscribeResponse> transcribe(
             @AuthenticationPrincipal UserPrincipal principal,
             @RequestPart("file") MultipartFile file,
@@ -68,7 +68,7 @@ public class AiController {
     }
 
     @PostMapping("/extract-tasks")
-    @Operation(summary = "Extract structured preview tasks from English, Telugu, or mixed-language text")
+    @Operation(summary = "Extract structured preview tasks from pan-Indian, Romanized, or mixed-language text")
     public ResponseEntity<ExtractTasksResponse> extractTasks(
             @AuthenticationPrincipal UserPrincipal principal,
             @Valid @RequestBody ExtractTasksRequest request

@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Mic, Square, RotateCcw, Send, X } from 'lucide-react';
 import { phase4Api } from '../../services/phase4Api';
+import { SearchableLanguageSelect } from '../../components/SearchableLanguageSelect';
+import { AUTO_LANG_CODE, getStoredLang, setStoredLang } from '../../utils/languages';
 
 const MAX_SECONDS = 30;
 
@@ -25,6 +27,9 @@ export function VoiceRecorder({
   const [audioBlob, setAudioBlob] = useState<Blob | null>(null);
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
   const [transcribing, setTranscribing] = useState(false);
+  const [inputLanguage, setInputLanguage] = useState<string>(() =>
+    getStoredLang('kriya_input_lang', AUTO_LANG_CODE)
+  );
   const [supported] = useState(
     () => typeof window !== 'undefined' && typeof navigator?.mediaDevices?.getUserMedia === 'function' && typeof MediaRecorder !== 'undefined'
   );
@@ -139,7 +144,7 @@ export function VoiceRecorder({
     setTranscribing(true);
     try {
       const ext = audioBlob.type.includes('ogg') ? 'ogg' : audioBlob.type.includes('mp4') ? 'mp4' : 'webm';
-      const res = await phase4Api.transcribeAudio(audioBlob, seconds || 5, `voice-note.${ext}`);
+      const res = await phase4Api.transcribeAudio(audioBlob, seconds || 5, `voice-note.${ext}`, inputLanguage);
       onTranscribed(res.transcript, res.detectedLanguage);
       discardRecording();
     } catch (err) {
@@ -203,15 +208,29 @@ export function VoiceRecorder({
   }
 
   return (
-    <button
-      type="button"
-      onClick={startRecording}
-      disabled={!supported}
-      aria-label="Record voice note"
-      className="inline-flex items-center gap-2 rounded-lg border border-indigo-200 bg-indigo-50 px-3.5 py-2 text-sm font-medium text-indigo-700 transition hover:bg-indigo-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-indigo-800 dark:bg-indigo-950/50 dark:text-indigo-300 dark:hover:bg-indigo-900/60"
-    >
-      <Mic className="h-4 w-4" />
-      <span>Record voice ({MAX_SECONDS}s max)</span>
-    </button>
+    <div className="flex flex-wrap items-center gap-2">
+      <div className="w-44">
+        <SearchableLanguageSelect
+          value={inputLanguage}
+          onChange={(code) => {
+            setInputLanguage(code);
+            setStoredLang('kriya_input_lang', code);
+          }}
+          mode="stt"
+          includeAuto
+          compact
+        />
+      </div>
+      <button
+        type="button"
+        onClick={startRecording}
+        disabled={!supported}
+        aria-label="Record voice note"
+        className="inline-flex items-center gap-2 rounded-lg border border-indigo-200 bg-indigo-50 px-3.5 py-2 text-sm font-medium text-indigo-700 transition hover:bg-indigo-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-indigo-800 dark:bg-indigo-950/50 dark:text-indigo-300 dark:hover:bg-indigo-900/60"
+      >
+        <Mic className="h-4 w-4" />
+        <span>Record voice ({MAX_SECONDS}s max)</span>
+      </button>
+    </div>
   );
 }

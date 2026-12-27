@@ -12,6 +12,13 @@ public record ExtractTasksRequest(
 
         TaskSource source,
 
-        LocalDate referenceDate
+        LocalDate referenceDate,
+
+        String inputLanguage,
+
+        String responseLanguage
 ) {
+    public ExtractTasksRequest(String text, TaskSource source, LocalDate referenceDate) {
+        this(text, source, referenceDate, null, null);
+    }
 }

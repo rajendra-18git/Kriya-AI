@@ -1,19 +1,20 @@
-export type LangCode = 'en-IN' | 'te-IN';
+export type LangCode = 'en-IN' | 'te-IN' | 'hi-IN' | string;
 
 const dict = {
   'en-IN': {
     navDashboard: 'Dashboard',
     navTasks: 'My Tasks',
     navPlanner: 'Daily Planner',
+    navAgent: 'Action Agent',
     navFocus: 'Focus Mode',
     navSettings: 'Settings',
     logout: 'Sign out',
     captureTitle: 'AI Task Capture',
-    captureSubtitle: 'Type tasks in English, Telugu, or mixed Telugu-English',
+    captureSubtitle: 'Speak or type in any supported Indian language, Romanized, or code-mixed text',
     capturePlaceholder: "What's on your mind? Speak or type your tasks.",
     extractTasks: 'Extract Tasks',
     extracting: 'Extracting…',
-    voicePhase4: 'Voice (Phase 4)',
+    voicePhase4: 'Voice',
     previewTitle: 'Review Extracted Tasks',
     confirmSave: 'Confirm & Save Tasks',
     saving: 'Saving…',
@@ -41,15 +42,16 @@ const dict = {
     navDashboard: 'డాష్‌బోర్డ్',
     navTasks: 'నా పనులు',
     navPlanner: 'రోజువారీ ప్లానర్',
+    navAgent: 'యాక్షన్ ఏజెంట్',
     navFocus: 'ఫోకస్ మోడ్',
     navSettings: 'సెట్టింగ్స్',
     logout: 'సైన్ అవుట్',
     captureTitle: 'AI టాస్క్ క్యాప్చర్',
-    captureSubtitle: 'ఇంగ్లీష్, తెలుగు లేదా మిశ్రమ భాషలో పనులను టైప్ చేయండి',
+    captureSubtitle: 'భారతీయ భాషల్లో, రోమనైజ్డ్ లేదా మిశ్రమ భాషలో పనులను మాట్లాడండి లేదా టైప్ చేయండి',
     capturePlaceholder: 'మీ మనసులో ఏముంది? మీ పనులను మాట్లాడండి లేదా టైప్ చేయండి.',
     extractTasks: 'పనులను సంగ్రహించండి',
     extracting: 'సంగ్రహిస్తోంది…',
-    voicePhase4: 'వాయిస్ (ఫేజ్ 4)',
+    voicePhase4: 'వాయిస్',
     previewTitle: 'సంగ్రహించిన పనులను సమీక్షించండి',
     confirmSave: 'నిర్ధారించి సేవ్ చేయండి',
     saving: 'సేవ్ చేస్తోంది…',
@@ -73,10 +75,48 @@ const dict = {
     noTasks: 'ఇక్కడ పనులు ఏవీ లేవు.',
     noSchedule: 'ఈ తేదీకి ఇంకా షెడ్యూల్ నిర్ధారించబడలేదు.',
   },
+  'hi-IN': {
+    navDashboard: 'डैशबोर्ड',
+    navTasks: 'मेरे कार्य',
+    navPlanner: 'दैनिक प्लानर',
+    navAgent: 'एक्शन एजेंट',
+    navFocus: 'फोकस मोड',
+    navSettings: 'सेटिंग्स',
+    logout: 'साइन आउट',
+    captureTitle: 'AI कार्य कैप्चर',
+    captureSubtitle: 'किसी भी समर्थित भारतीय भाषा, रोमन या मिश्रित भाषा में बोलें या लिखें',
+    capturePlaceholder: 'आपके मन में क्या है? अपने कार्य बोलें या टाइप करें।',
+    extractTasks: 'कार्य निकालें',
+    extracting: 'निकाला जा रहा है…',
+    voicePhase4: 'आवाज़',
+    previewTitle: 'निकाले गए कार्यों की समीक्षा करें',
+    confirmSave: 'पुष्टि करें और सहेजें',
+    saving: 'सहेजा जा रहा है…',
+    progressTitle: 'आज की प्रगति',
+    scheduled: 'निर्धारित',
+    completed: 'पूर्ण',
+    pending: 'शेष',
+    remaining: 'बचा समय',
+    timelineTitle: 'आज की समयरेखा',
+    suggestionsTitle: 'स्मार्ट सुझाव',
+    upcomingDeadlines: 'आगामी समय सीमाएँ',
+    newTask: 'नया कार्य',
+    generateSchedule: 'शेड्यूल बनाएँ',
+    confirmSchedule: 'शेड्यूल की पुष्टि करें',
+    saveSettings: 'सेटिंग्स सहेजें',
+    saved: 'सफलतापूर्वक सहेजा गया',
+    retry: 'पुनः प्रयास करें',
+    cancel: 'रद्द करें',
+    delete: 'हटाएँ',
+    edit: 'संपादित करें',
+    noTasks: 'यहाँ कोई कार्य नहीं मिला।',
+    noSchedule: 'इस तारीख के लिए अभी कोई शेड्यूल पुष्टि नहीं हुआ है।',
+  },
 } as const;
 
 export type TranslationKey = keyof (typeof dict)['en-IN'];
 
 export function t(lang: LangCode, key: TranslationKey): string {
-  return dict[lang]?.[key] ?? dict['en-IN'][key];
+  const table = dict[lang as keyof typeof dict];
+  return table?.[key] ?? dict['en-IN'][key];
 }

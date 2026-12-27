@@ -13,6 +13,8 @@ import ai.taskpilot.common.TimezoneUtils;
 import ai.taskpilot.config.SarvamProperties;
 import ai.taskpilot.exception.ApiException;
 import ai.taskpilot.exception.SarvamException;
+import ai.taskpilot.language.LanguageCapability;
+import ai.taskpilot.language.LanguageRegistry;
 import ai.taskpilot.scheduler.entity.ScheduleBlock;
 import ai.taskpilot.scheduler.entity.ScheduleBlockStatus;
 import ai.taskpilot.scheduler.repository.ScheduleBlockRepository;
@@ -62,6 +64,7 @@ public class BriefingServiceImpl implements BriefingService {
     private final AiUsageRepository aiUsageRepository;
     private final SarvamAiClient sarvamAiClient;
     private final SarvamProperties properties;
+    private final LanguageRegistry languageRegistry;
     private final Clock clock;
     private final String defaultTimezone;
 
@@ -76,6 +79,23 @@ public class BriefingServiceImpl implements BriefingService {
             Clock clock,
             @Value("${app.default-timezone:Asia/Kolkata}") String defaultTimezone
     ) {
+        this(userRepository, taskRepository, blockRepository, cacheRepository, aiUsageRepository,
+                sarvamAiClient, properties, new LanguageRegistry(), clock, defaultTimezone);
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public BriefingServiceImpl(
+            UserRepository userRepository,
+            TaskRepository taskRepository,
+            ScheduleBlockRepository blockRepository,
+            BriefingCacheRepository cacheRepository,
+            AiUsageRepository aiUsageRepository,
+            SarvamAiClient sarvamAiClient,
+            SarvamProperties properties,
+            LanguageRegistry languageRegistry,
+            Clock clock,
+            @Value("${app.default-timezone:Asia/Kolkata}") String defaultTimezone
+    ) {
         this.userRepository = userRepository;
         this.taskRepository = taskRepository;
         this.blockRepository = blockRepository;
@@ -83,6 +103,7 @@ public class BriefingServiceImpl implements BriefingService {
         this.aiUsageRepository = aiUsageRepository;
         this.sarvamAiClient = sarvamAiClient;
         this.properties = properties;
+        this.languageRegistry = languageRegistry;
         this.clock = clock;
         this.defaultTimezone = defaultTimezone;
     }
@@ -96,8 +117,18 @@ public class BriefingServiceImpl implements BriefingService {
                 ? request.date()
                 : Instant.now(clock).atZone(zoneId).toLocalDate();
         String lang = resolveLanguage(request, user);
+        boolean ttsSupported = languageRegistry.isTtsSupported(lang);
+        String fallbackCode = ttsSupported ? null : languageRegistry.getTtsFallbackLanguage(lang);
+        String fallbackName = fallbackCode != null ? languageRegistry.displayName(fallbackCode) : null;
         String script = buildScript(user, date, zoneId, lang);
-        return new BriefingResponse(date.toString(), lang, script, null, null, false, false, properties.ttsModel(), null);
+        String msg = ttsSupported
+                ? null
+                : "Voice output is not available for " + languageRegistry.displayName(lang)
+                        + " on Bulbul. Showing written briefing — you can listen in " + fallbackName + ".";
+        return new BriefingResponse(
+                date.toString(), lang, script, null, null, false, false,
+                ttsSupported, fallbackCode, fallbackName, properties.ttsModel(), msg
+        );
     }
 
     @Override
@@ -111,6 +142,20 @@ public class BriefingServiceImpl implements BriefingService {
         String lang = resolveLanguage(request, user);
         String model = properties.ttsModel();
         String script = buildScript(user, date, zoneId, lang);
+
+        // 0. Check Bulbul TTS capability BEFORE making any API call
+        if (!languageRegistry.isTtsSupported(lang)) {
+            String fallbackCode = languageRegistry.getTtsFallbackLanguage(lang);
+            String fallbackName = languageRegistry.displayName(fallbackCode);
+            return new BriefingResponse(
+                    date.toString(), lang, script, null, null, false, false,
+                    false, fallbackCode, fallbackName, model,
+                    "Voice output is not officially supported for " + languageRegistry.displayName(lang)
+                            + " on Sarvam Bulbul. Showing written briefing instead — switch to "
+                            + fallbackName + " or English for spoken audio."
+            );
+        }
+
         String contentHash = sha256(userId + "|" + date + "|" + lang + "|" + model + "|" + script);
 
         // 1. Check cache first (avoid repeated TTS charges!)
@@ -231,43 +276,89 @@ public class BriefingServiceImpl implements BriefingService {
                 .count();
 
         String firstName = user.getName().split(" ")[0];
-        if ("te-IN".equals(lang)) {
-            if (remainingCount == 0) {
-                return "నమస్కారం " + firstName + "! ఈరోజు మీకు మిగిలిన పనులు ఏవీ లేవు. విశ్రాంతి తీసుకోండి లేదా కొత్త పనిని జోడించండి.";
+        return switch (lang) {
+            case "te-IN" -> remainingCount == 0
+                    ? "నమస్కారం " + firstName + "! ఈరోజు మీకు మిగిలిన పనులు ఏవీ లేవు. విశ్రాంతి తీసుకోండి లేదా కొత్త పనిని జోడించండి."
+                    : "నమస్కారం " + firstName + "! మీకు " + remainingCount + " పనులు మిగిలి ఉన్నాయి. "
+                            + (highestPriority != null ? "అత్యంత ప్రాధాన్యమైన పని " + highestPriority.getTitle() + ". " : "")
+                            + (nextBlock != null ? "తదుపరి షెడ్యూల్ పని " + nextBlock.getTask().getTitle() + ". " : "")
+                            + (urgentDeadlines > 0 ? urgentDeadlines + " పని గడువు త్వరలో ముగియనుంది. " : "")
+                            + "మీకు ఈరోజు సుమారు " + freeMinutes + " నిమిషాల ఖాళీ సమయం అందుబాటులో ఉంది.";
+            case "hi-IN" -> remainingCount == 0
+                    ? "नमस्ते " + firstName + "! आज आपके लिए कोई शेष कार्य नहीं है।"
+                    : "नमस्ते " + firstName + "! आपके " + remainingCount + " कार्य शेष हैं। "
+                            + (highestPriority != null ? "सबसे महत्वपूर्ण कार्य " + highestPriority.getTitle() + " है। " : "")
+                            + (nextBlock != null ? "अगला निर्धारित कार्य " + nextBlock.getTask().getTitle() + " है। " : "")
+                            + (urgentDeadlines > 0 ? urgentDeadlines + " कार्य की समय सीमा 24 घंटे में है। " : "")
+                            + "आपके पास लगभग " + freeMinutes + " मिनट का समय उपलब्ध है।";
+            case "ta-IN" -> remainingCount == 0
+                    ? "வணக்கம் " + firstName + "! இன்று மீதமுள்ள பணிகள் எதுவும் இல்லை."
+                    : "வணக்கம் " + firstName + "! உங்களுக்கு " + remainingCount + " பணிகள் உள்ளன. "
+                            + (highestPriority != null ? "முக்கியமான பணி " + highestPriority.getTitle() + ". " : "")
+                            + (nextBlock != null ? "அடுத்த பணி " + nextBlock.getTask().getTitle() + ". " : "")
+                            + (urgentDeadlines > 0 ? urgentDeadlines + " பணியின் காலக்கெடு விரைவில் முடிகிறது. " : "")
+                            + "சுமார் " + freeMinutes + " நிமிடங்கள் மீதமுள்ளன.";
+            case "kn-IN" -> remainingCount == 0
+                    ? "ನಮಸ್ಕಾರ " + firstName + "! ಇಂದು ನಿಮಗೆ ಬಾಕಿ ಇರುವ ಕೆಲಸಗಳಿಲ್ಲ."
+                    : "ನಮಸ್ಕಾರ " + firstName + "! ನಿಮಗೆ " + remainingCount + " ಕೆಲಸಗಳು ಬಾಕಿ ಇವೆ. "
+                            + (highestPriority != null ? "ಮುಖ್ಯವಾದ ಕೆಲಸ " + highestPriority.getTitle() + ". " : "")
+                            + (nextBlock != null ? "ಮುಂದಿನ ಕೆಲಸ " + nextBlock.getTask().getTitle() + ". " : "")
+                            + (urgentDeadlines > 0 ? urgentDeadlines + " ಗಡುವು ಹತ್ತಿರದಲ್ಲಿದೆ. " : "")
+                            + "ನಿಮಗೆ ಸುಮಾರು " + freeMinutes + " ನಿಮಿಷಗಳ ಸಮಯ ಲಭ್ಯವಿದೆ.";
+            case "ml-IN" -> remainingCount == 0
+                    ? "നമസ്കാരം " + firstName + "! ഇന്ന് ബാക്കിയുള്ള ജോലികളൊന്നുമില്ല."
+                    : "നമസ്കാരം " + firstName + "! നിങ്ങൾക്ക് " + remainingCount + " ജോലികൾ ബാക്കിയുണ്ട്. "
+                            + (highestPriority != null ? "പ്രധാന ജോലി " + highestPriority.getTitle() + " ആണ്. " : "")
+                            + (nextBlock != null ? "അടുത്തത് " + nextBlock.getTask().getTitle() + " ആരംഭിക്കാം. " : "")
+                            + (urgentDeadlines > 0 ? urgentDeadlines + " അവസാന തീയതി അടുത്തിരിക്കുന്നു. " : "")
+                            + "ഏകദേശം " + freeMinutes + " മിനിറ്റ് ലഭ്യമാണ്.";
+            case "bn-IN" -> remainingCount == 0
+                    ? "নমস্কার " + firstName + "! আজ আপনার কোনো বাকি কাজ নেই।"
+                    : "নমস্কার " + firstName + "! আপনার " + remainingCount + "টি কাজ বাকি আছে। "
+                            + (highestPriority != null ? "সবচেয়ে গুরুত্বপূর্ণ কাজ " + highestPriority.getTitle() + "। " : "")
+                            + (nextBlock != null ? "পরবর্তী কাজ " + nextBlock.getTask().getTitle() + "। " : "")
+                            + (urgentDeadlines > 0 ? urgentDeadlines + "টি কাজের সময়সীমা ২৪ ঘণ্টার মধ্যে। " : "")
+                            + "আপনার হাতে প্রায় " + freeMinutes + " মিনিট সময় আছে।";
+            case "mr-IN" -> remainingCount == 0
+                    ? "नमस्कार " + firstName + "! आज तुमची कोणतीही प्रलंबित कामे नाहीत."
+                    : "नमस्कार " + firstName + "! तुमची " + remainingCount + " कामे बाकी आहेत. "
+                            + (highestPriority != null ? "सर्वात महत्त्वाचे काम " + highestPriority.getTitle() + " आहे. " : "")
+                            + (nextBlock != null ? "पुढचे काम " + nextBlock.getTask().getTitle() + " आहे. " : "")
+                            + (urgentDeadlines > 0 ? urgentDeadlines + " कामाची मुदत जवळ आली आहे. " : "")
+                            + "तुमच्याकडे सुमारे " + freeMinutes + " मिनिटे उपलब्ध आहेत.";
+            case "gu-IN" -> remainingCount == 0
+                    ? "નમસ્તે " + firstName + "! આજે તમારું કોઈ બાકી કામ નથી."
+                    : "નમસ્તે " + firstName + "! તમારા " + remainingCount + " કામ બાકી છે. "
+                            + (highestPriority != null ? "સૌથી મહત્વનું કામ " + highestPriority.getTitle() + " છે. " : "")
+                            + (nextBlock != null ? "આગળનું કામ " + nextBlock.getTask().getTitle() + " છે. " : "")
+                            + (urgentDeadlines > 0 ? urgentDeadlines + " કામની અંતિમ તારીખ નજીક છે. " : "")
+                            + "તમારી પાસે અંદાજે " + freeMinutes + " મિનિટ ઉપલબ્ધ છે.";
+            case "pa-IN" -> remainingCount == 0
+                    ? "ਸਤ ਸ੍ਰੀ ਅਕਾਲ " + firstName + "! ਅੱਜ ਤੁਹਾਡਾ ਕੋਈ ਬਾਕੀ ਕੰਮ ਨਹੀਂ ਹੈ।"
+                    : "ਸਤ ਸ੍ਰੀ ਅਕਾਲ " + firstName + "! ਤੁਹਾਡੇ " + remainingCount + " ਕੰਮ ਬਾਕੀ ਹਨ। "
+                            + (highestPriority != null ? "ਸਭ ਤੋਂ ਜ਼ਰੂਰੀ ਕੰਮ " + highestPriority.getTitle() + " ਹੈ। " : "")
+                            + (nextBlock != null ? "ਅਗਲਾ ਕੰਮ " + nextBlock.getTask().getTitle() + " ਹੈ। " : "")
+                            + (urgentDeadlines > 0 ? urgentDeadlines + " ਕੰਮ ਦੀ ਆਖਰੀ ਮਿਤੀ ਨੇੜੇ ਹੈ। " : "")
+                            + "ਤੁਹਾਡੇ ਕੋਲ ਲਗਭਗ " + freeMinutes + " ਮਿੰਟ ਉਪਲਬਧ ਹਨ।";
+            case "od-IN" -> remainingCount == 0
+                    ? "ନମସ୍କାର " + firstName + "! ଆଜି ଆପଣଙ୍କର କୌଣସି ବାକି କାମ ନାହିଁ।"
+                    : "ନମସ୍କାର " + firstName + "! ଆପଣଙ୍କର " + remainingCount + "ଟି କାମ ବାକି ଅଛି। "
+                            + (highestPriority != null ? "ସବୁଠାରୁ ଗୁରୁତ୍ୱପୂର୍ଣ୍ଣ କାମ " + highestPriority.getTitle() + "। " : "")
+                            + (nextBlock != null ? "ପରବର୍ତ୍ତୀ କାମ " + nextBlock.getTask().getTitle() + "। " : "")
+                            + (urgentDeadlines > 0 ? urgentDeadlines + "ଟି କାମର ସମୟସୀମା ପାଖେଇ ଆସିଛି। " : "")
+                            + "ଆପଣଙ୍କ ପାଖରେ ପ୍ରାୟ " + freeMinutes + " ମିନିଟ୍ ସମୟ ଅଛି।";
+            default -> {
+                if (remainingCount == 0) {
+                    yield "Good day, " + firstName + "! You have no remaining tasks right now. Enjoy your free time or plan your next goal.";
+                }
+                yield "Good day, " + firstName + "! You have " + remainingCount
+                        + (remainingCount == 1 ? " remaining task. " : " remaining tasks. ")
+                        + (highestPriority != null ? "Your highest priority is " + highestPriority.getTitle() + ". " : "")
+                        + (nextBlock != null ? "Start with " + nextBlock.getTask().getTitle() + " next. " : "")
+                        + (urgentDeadlines > 0 ? "You have " + urgentDeadlines + " deadline due within 24 hours. " : "")
+                        + "You have " + freeMinutes + " minutes of unscheduled working time remaining.";
             }
-            StringBuilder sb = new StringBuilder();
-            sb.append("నమస్కారం ").append(firstName).append("! ");
-            sb.append("మీకు ").append(remainingCount).append(" పనులు మిగిలి ఉన్నాయి. ");
-            if (highestPriority != null) {
-                sb.append("అత్యంత ప్రాధాన్యమైన పని ").append(highestPriority.getTitle()).append(". ");
-            }
-            if (nextBlock != null) {
-                sb.append("తదుపరి షెడ్యూల్ పని ").append(nextBlock.getTask().getTitle()).append(". ");
-            }
-            if (urgentDeadlines > 0) {
-                sb.append(urgentDeadlines).append(" పని గడువు త్వరలో ముగియనుంది. ");
-            }
-            sb.append("మీకు ఈరోజు సుమారు ").append(freeMinutes).append(" నిమిషాల ఖాళీ సమయం అందుబాటులో ఉంది.");
-            return sb.toString();
-        }
-
-        if (remainingCount == 0) {
-            return "Good day, " + firstName + "! You have no remaining tasks right now. Enjoy your free time or plan your next goal.";
-        }
-        StringBuilder sb = new StringBuilder();
-        sb.append("Good day, ").append(firstName).append("! ");
-        sb.append("You have ").append(remainingCount).append(remainingCount == 1 ? " remaining task. " : " remaining tasks. ");
-        if (highestPriority != null) {
-            sb.append("Your highest priority is ").append(highestPriority.getTitle()).append(". ");
-        }
-        if (nextBlock != null) {
-            sb.append("Start with ").append(nextBlock.getTask().getTitle()).append(" next. ");
-        }
-        if (urgentDeadlines > 0) {
-            sb.append("You have ").append(urgentDeadlines).append(" deadline due within 24 hours. ");
-        }
-        sb.append("You have ").append(freeMinutes).append(" minutes of unscheduled working time remaining.");
-        return sb.toString();
+        };
     }
 
     private int priorityWeight(TaskPriority priority) {
@@ -281,10 +372,10 @@ public class BriefingServiceImpl implements BriefingService {
     }
 
     private String resolveLanguage(BriefingRequest request, User user) {
-        String lang = (request != null && request.language() != null && !request.language().isBlank())
+        String requested = (request != null && request.language() != null && !request.language().isBlank())
                 ? request.language().trim()
                 : user.getPreferredLanguage();
-        return "te-IN".equals(lang) ? "te-IN" : "en-IN";
+        return languageRegistry.resolveResponseLanguage(requested, user.getPreferredLanguage());
     }
 
     private User getUser(UUID userId) {

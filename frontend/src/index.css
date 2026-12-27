@@ -96,7 +96,131 @@
 
 @media (prefers-reduced-motion: reduce) {
   .kriya-bar,
-  .kriya-reveal {
-    animation: none;
+  .kriya-reveal,
+  .kriya-auth-rise,
+  .kriya-auth-said,
+  .kriya-auth-task,
+  .kriya-auth-logo,
+  .kriya-auth-wave i,
+  .kriya-auth-bg i {
+    animation: none !important;
+  }
+  .kriya-auth-go {
+    transition: none !important;
+  }
+}
+
+/* Kriya Sign In ambient motion */
+.kriya-auth-rise {
+  animation: kriya-auth-rise 0.6s ease-out both;
+}
+.kriya-auth-d1 {
+  animation-delay: 0.1s;
+}
+.kriya-auth-d2 {
+  animation-delay: 0.25s;
+}
+.kriya-auth-said {
+  animation: kriya-auth-rise 0.6s ease-out 0.5s both;
+}
+.kriya-auth-task {
+  animation: kriya-auth-pop 0.6s ease-out 1.6s both;
+}
+.kriya-auth-logo {
+  animation: kriya-auth-float 4s ease-in-out infinite;
+}
+.kriya-auth-wave {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 22px;
+  flex-shrink: 0;
+}
+.kriya-auth-wave i {
+  display: block;
+  width: 3px;
+  height: 100%;
+  border-radius: 2px;
+  background: #4f39f6;
+  transform: scaleY(0.5);
+  animation: kriya-auth-wave 1s ease-in-out infinite;
+}
+.kriya-auth-wave i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.kriya-auth-wave i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+.kriya-auth-wave i:nth-child(4) {
+  animation-delay: 0.45s;
+}
+.kriya-auth-go {
+  transition: transform 0.2s, box-shadow 0.2s, background-color 0.2s;
+}
+.kriya-auth-go:not(:disabled):hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(79, 57, 246, 0.35);
+}
+.kriya-auth-bg {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.kriya-auth-bg i {
+  position: absolute;
+  border-radius: 50%;
+  animation: kriya-auth-drift 12s ease-in-out infinite alternate;
+}
+.kriya-auth-bg i:nth-child(1) {
+  width: 420px;
+  height: 420px;
+  left: -120px;
+  top: -100px;
+  background: radial-gradient(circle, rgba(124, 92, 246, 0.28), rgba(124, 92, 246, 0) 70%);
+}
+.kriya-auth-bg i:nth-child(2) {
+  width: 520px;
+  height: 520px;
+  right: -180px;
+  bottom: -180px;
+  background: radial-gradient(circle, rgba(79, 57, 246, 0.2), rgba(79, 57, 246, 0) 70%);
+  animation-duration: 15s;
+  animation-delay: -5s;
+}
+.kriya-auth-bg i:nth-child(3) {
+  width: 300px;
+  height: 300px;
+  left: 45%;
+  top: 40%;
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.18), rgba(56, 189, 248, 0) 70%);
+  animation-duration: 10s;
+  animation-delay: -3s;
+}
+@keyframes kriya-auth-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+@keyframes kriya-auth-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-12px) scale(0.96);
+  }
+}
+@keyframes kriya-auth-wave {
+  50% {
+    transform: scaleY(1);
+  }
+}
+@keyframes kriya-auth-float {
+  50% {
+    transform: translateY(-4px);
+  }
+}
+@keyframes kriya-auth-drift {
+  to {
+    transform: translate(90px, 60px) scale(1.2);
   }
 }

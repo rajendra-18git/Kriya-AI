@@ -6,11 +6,25 @@ import { useAuth } from '../../context/AuthContext';
 import { t } from '../../utils/i18n';
 import { ErrorBanner } from '../../components/Feedback';
 import { VoiceRecorder } from './VoiceRecorder';
+import { SearchableLanguageSelect } from '../../components/SearchableLanguageSelect';
+import {
+  AUTO_LANG_CODE,
+  formatLanguageLabel,
+  getStoredLang,
+  getTextDirection,
+  setStoredLang,
+} from '../../utils/languages';
 
 export function AiTaskCapture({ onTasksSaved }: { onTasksSaved: () => void }) {
   const { language } = useAuth();
   const [text, setText] = useState('');
   const [inputSource, setInputSource] = useState<TaskSource>('AI_TEXT');
+  const [inputLanguage, setInputLanguage] = useState<string>(() =>
+    getStoredLang('kriya_input_lang', AUTO_LANG_CODE)
+  );
+  const [responseLanguage, setResponseLanguage] = useState<string>(() =>
+    getStoredLang('kriya_response_lang', language || 'en-IN')
+  );
   const [detectedLanguage, setDetectedLanguage] = useState<string | null>(null);
   const [extracting, setExtracting] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -21,16 +35,24 @@ export function AiTaskCapture({ onTasksSaved }: { onTasksSaved: () => void }) {
 
   async function handleExtract() {
     if (!text.trim()) {
-      setError('Enter your tasks in English, Telugu, or mixed language before extracting.');
+      setError('Enter your tasks in any supported Indian language or mixed language before extracting.');
       return;
     }
     setError(null);
     setSavedMessage(null);
     setExtracting(true);
     try {
-      const res = await taskApi.extractFromText(text.trim(), inputSource);
+      const res = await taskApi.extractFromText(
+        text.trim(),
+        inputSource,
+        inputLanguage,
+        responseLanguage
+      );
       setPreview(res.tasks);
       setClarifications(res.clarifications || []);
+      if (res.detectedLanguage && res.detectedLanguage !== 'unknown') {
+        setDetectedLanguage(res.detectedLanguage);
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not extract tasks.');
     } finally {
@@ -91,17 +113,42 @@ export function AiTaskCapture({ onTasksSaved }: { onTasksSaved: () => void }) {
         </div>
         {detectedLanguage && (
           <span className="rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-xs font-medium text-indigo-700 dark:border-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300">
-            Detected: {detectedLanguage} · review transcript below
+            Detected: {formatLanguageLabel(detectedLanguage)}
           </span>
         )}
       </div>
 
+      <div className="mt-3 grid gap-2 sm:grid-cols-2">
+        <SearchableLanguageSelect
+          label="Input language (Auto or manual)"
+          value={inputLanguage}
+          onChange={(code) => {
+            setInputLanguage(code);
+            setStoredLang('kriya_input_lang', code);
+          }}
+          mode="stt"
+          includeAuto
+          compact
+        />
+        <SearchableLanguageSelect
+          label="AI response language (independent)"
+          value={responseLanguage}
+          onChange={(code) => {
+            setResponseLanguage(code);
+            setStoredLang('kriya_response_lang', code);
+          }}
+          mode="llm"
+          compact
+        />
+      </div>
+
       <textarea
         rows={3}
+        dir={getTextDirection(detectedLanguage || inputLanguage)}
         value={text}
         onChange={(e) => setText(e.target.value)}
         placeholder={t(language, 'capturePlaceholder')}
-        className="mt-4 w-full resize-none rounded-xl border border-slate-300 bg-slate-50/50 p-3.5 text-sm text-slate-900 outline-none transition focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:focus:bg-slate-950"
+        className="mt-3 w-full resize-none rounded-xl border border-slate-300 bg-slate-50/50 p-3.5 text-sm text-slate-900 outline-none transition focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:focus:bg-slate-950"
       />
 
       <div className="mt-3 flex flex-wrap items-center justify-between gap-3">

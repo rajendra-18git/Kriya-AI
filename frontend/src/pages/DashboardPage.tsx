@@ -10,6 +10,7 @@ import { formatDuration, formatTimeInZone } from '../utils/date';
 import { AiTaskCapture } from '../features/dashboard/AiTaskCapture';
 import { TodayTimeline } from '../features/dashboard/TodayTimeline';
 import { DailyBriefingCard } from '../features/dashboard/DailyBriefingCard';
+import { AgentOverviewCard } from '../features/dashboard/AgentOverviewCard';
 import { RescheduleSuggestionsCard } from '../features/planner/RescheduleSuggestionsCard';
 import { CardSkeleton, ErrorBanner } from '../components/Feedback';
 import { PriorityBadge } from '../components/Badges';
@@ -67,6 +68,8 @@ export function DashboardPage() {
       </div>
 
       <AiTaskCapture onTasksSaved={loadDashboard} />
+
+      <AgentOverviewCard />
 
       {error && <ErrorBanner message={error} onRetry={loadDashboard} />}
 

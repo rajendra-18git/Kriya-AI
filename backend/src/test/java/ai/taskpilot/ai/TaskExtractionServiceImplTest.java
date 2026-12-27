@@ -194,7 +194,7 @@ class TaskExtractionServiceImplTest {
         ArgumentCaptor<String> promptCaptor = ArgumentCaptor.forClass(String.class);
         verify(sarvamAiClient).chatJsonCompletion(promptCaptor.capture(), anyString(), anyMap());
         assertThat(promptCaptor.getValue()).contains("Current local date: 2026-12-26");
-        assertThat(promptCaptor.getValue()).contains("\"repu\" / \"tomorrow\" = 2026-12-27");
+        assertThat(promptCaptor.getValue()).contains("Tomorrow (2026-12-27)").contains("repu (te)");
     }
 
     @Test

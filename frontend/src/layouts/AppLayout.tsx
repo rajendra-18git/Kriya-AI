@@ -3,12 +3,12 @@ import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import {
   CalendarClock,
   CheckSquare,
-  Globe,
   LayoutDashboard,
   LogOut,
   Menu,
   Moon,
   Settings,
+  Sparkles,
   Sun,
   Timer,
   X,
@@ -18,6 +18,7 @@ import { useTheme } from '../context/ThemeContext';
 import { formatDateLong } from '../utils/date';
 import { t } from '../utils/i18n';
 import { KriyaLogo } from '../components/KriyaLogo';
+import { SearchableLanguageSelect } from '../components/SearchableLanguageSelect';
 
 export function AppLayout() {
   const { user, language, setLanguage, logout } = useAuth();
@@ -29,6 +30,7 @@ export function AppLayout() {
     { to: '/', label: t(language, 'navDashboard'), icon: LayoutDashboard },
     { to: '/tasks', label: t(language, 'navTasks'), icon: CheckSquare },
     { to: '/planner', label: t(language, 'navPlanner'), icon: CalendarClock },
+    { to: '/agent', label: t(language, 'navAgent'), icon: Sparkles },
     { to: '/focus', label: t(language, 'navFocus'), icon: Timer },
     { to: '/settings', label: t(language, 'navSettings'), icon: Settings },
   ];
@@ -138,17 +140,14 @@ export function AppLayout() {
           </div>
 
           <div className="flex items-center gap-2">
-            <div className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 dark:border-slate-700 dark:bg-slate-800">
-              <Globe className="h-3.5 w-3.5 text-slate-500 dark:text-slate-400" />
-              <select
-                aria-label="Language"
+            <div className="w-40 sm:w-44">
+              <SearchableLanguageSelect
+                aria-label="Interface language"
                 value={language}
-                onChange={(e) => setLanguage(e.target.value as 'en-IN' | 'te-IN')}
-                className="bg-transparent text-xs font-medium text-slate-700 outline-none dark:text-slate-200"
-              >
-                <option value="en-IN" className="dark:bg-slate-900">English</option>
-                <option value="te-IN" className="dark:bg-slate-900">తెలుగు</option>
-              </select>
+                onChange={(code) => setLanguage(code)}
+                mode="ui"
+                compact
+              />
             </div>
             <button
               type="button"
