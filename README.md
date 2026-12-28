@@ -4,6 +4,9 @@
 
 Built for the **Sarvam Year-End Hackathon 2026** · Track: **Stop Procrastinating**
 
+**Live App:** [https://kriya-ai-hazel.vercel.app](https://kriya-ai-hazel.vercel.app) · **API Health:** [kriya-ai.onrender.com/api/health](https://kriya-ai.onrender.com/api/health) · **Swagger:** [kriya-ai.onrender.com/swagger-ui.html](https://kriya-ai.onrender.com/swagger-ui.html)  
+**Demo Login:** `kriya-light-demo26@example.com` / `DemoUser!2026` *(or create a new account)*
+
 **Kriya AI** is a pan-Indian, multilingual personal execution agent powered by **Sarvam AI** (`saaras:v4`, `sarvam-105b`, `bulbul:v4-flash`), **Spring Boot**, **React + TypeScript**, and **Supabase PostgreSQL**. It doesn't just organize your tasks — it helps you actually get them done.
 
 ## Problem & Track Relevance
@@ -22,6 +25,7 @@ Students and developers across India think and speak naturally in mixed language
 - See full proof in [`docs/language-verification.md`](docs/language-verification.md) and [`docs/hackathon-readiness.md`](docs/hackathon-readiness.md).
 
 ## Demo Recordings (H.264 MP4)
+- **[`docs/recordings/05-live-production-demo.mp4`](docs/recordings/05-live-production-demo.mp4) — Complete live production walkthrough** (Landing, 24 languages, Sign In, live Sarvam 105B Tenglish extraction, Bulbul TTS briefing, Daily Planner, Action Agent `.ics`, Focus Mode)
 - [`docs/recordings/01-landing-languages-login.mp4`](docs/recordings/01-landing-languages-login.mp4) — Landing page, 24-language selector & Sign In
 - [`docs/recordings/02-register-planner-agent-briefing.mp4`](docs/recordings/02-register-planner-agent-briefing.mp4) — Registration, Daily Planner, Action Agent `.ics` & live Bulbul TTS
 - [`docs/recordings/03-light-mode-full-walkthrough.mp4`](docs/recordings/03-light-mode-full-walkthrough.mp4) — Full Light Mode walkthrough
@@ -116,4 +120,4 @@ flowchart TD
 
 ## Known Limitations
 - Live `saaras:v4` audio clip verification was not part of the automated CLI suite (browser `MediaRecorder` + multipart endpoint are wired and unit-tested).
-- Not yet deployed to a public URL (ready for free-tier frontend + Spring Boot container hosting connected to existing Supabase PostgreSQL).
+- Render free tier can cold-start if idle; mitigated via `.github/workflows/keep-alive.yml` (pings `/api/health` every 10 minutes) and silent frontend warm-up.
