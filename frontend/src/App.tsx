@@ -1,8 +1,9 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { ProtectedRoute } from './features/auth/ProtectedRoute';
+import { warmupBackend } from './services/apiClient';
 import { AppLayout } from './layouts/AppLayout';
 import { LandingPage } from './pages/LandingPage';
 import { LoginPage } from './pages/LoginPage';
@@ -31,6 +32,10 @@ function HomeRoute() {
 }
 
 export default function App() {
+  useEffect(() => {
+    warmupBackend();
+  }, []);
+
   return (
     <ThemeProvider>
       <AuthProvider>

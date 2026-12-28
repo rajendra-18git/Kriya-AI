@@ -24,6 +24,17 @@ export function getStoredToken(): string | null {
   return localStorage.getItem('taskpilot_token');
 }
 
+/**
+ * Silent fire-and-forget ping so Render's free tier starts waking up
+ * while the user is reading the landing page or typing credentials.
+ */
+let warmupSent = false;
+export function warmupBackend(): void {
+  if (warmupSent) return;
+  warmupSent = true;
+  fetch(`${BASE_URL}/health`, { method: 'GET' }).catch(() => {});
+}
+
 export async function apiRequest<T>(
   path: string,
   options: RequestInit = {},
@@ -44,7 +55,12 @@ export async function apiRequest<T>(
   try {
     response = await fetch(`${BASE_URL}${path}`, { ...options, headers });
   } catch {
-    throw new ApiError(0, 'NETWORK_ERROR', 'Unable to reach the Kriya AI backend API. Please verify the server is running.');
+    warmupBackend();
+    throw new ApiError(
+      0,
+      'NETWORK_ERROR',
+      'The Kriya AI server is waking up (free-tier cold start). Please wait ~30 seconds and try again.'
+    );
   }
 
   if (response.status === 401 && auth && onUnauthorizedCallback) {
