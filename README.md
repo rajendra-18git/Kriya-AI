@@ -22,7 +22,7 @@ Students and developers across India think and speak naturally in mixed language
 - **`bulbul:v4-flash` TTS Daily Briefings:** **11 / 11 languages verified LIVE** with SHA-256 audio caching
 - **Action Agent Tools:** **6 / 6 tools verified LIVE** against Supabase PostgreSQL `17.12` JSONB columns
 - **Automated Tests:** **51 / 51 backend Maven tests PASS** · **3 / 3 frontend Vitest tests PASS** · clean Vite production build
-- See full proof in [`docs/language-verification.md`](docs/language-verification.md) and [`docs/hackathon-readiness.md`](docs/hackathon-readiness.md).
+- See full proof in [`docs/language-verification.md`](docs/language-verification.md), [`docs/hackathon-readiness.md`](docs/hackathon-readiness.md), and [`SHIP_READINESS.md`](SHIP_READINESS.md).
 
 ## Demo Recordings (H.264 MP4)
 - **[`docs/recordings/05-live-production-demo.mp4`](docs/recordings/05-live-production-demo.mp4) — Complete live production walkthrough** (Landing, 24 languages, Sign In, live Sarvam 105B Tenglish extraction, Bulbul TTS briefing, Daily Planner, Action Agent `.ics`, Focus Mode)
