@@ -1,13 +1,30 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { KriyaLogo } from '../components/KriyaLogo';
 import { SearchableLanguageSelect } from '../components/SearchableLanguageSelect';
 import { AUTO_LANG_CODE, getStoredLang, setStoredLang } from '../utils/languages';
+import { useAuth } from '../context/AuthContext';
 
 const PRIORITY_LEVELS = ['High', 'Medium', 'Low'] as const;
 
 export function LandingPage() {
+  const { loginAsGuest } = useAuth();
+  const navigate = useNavigate();
+  const [guestLoading, setGuestLoading] = useState(false);
   const [prioAIdx, setPrioAIdx] = useState(0);
+
+  async function handleGuestEntry() {
+    if (guestLoading) return;
+    setGuestLoading(true);
+    try {
+      await loginAsGuest();
+      navigate('/dashboard');
+    } catch {
+      navigate('/login');
+    } finally {
+      setGuestLoading(false);
+    }
+  }
   const [prioBIdx, setPrioBIdx] = useState(0);
   const [secondsLeft, setSecondsLeft] = useState(1500);
   const [timerRunning, setTimerRunning] = useState(false);
@@ -96,6 +113,14 @@ export function LandingPage() {
                 compact
               />
             </div>
+            <button
+              type="button"
+              disabled={guestLoading}
+              onClick={handleGuestEntry}
+              className="rounded-[10px] border border-[#5B4BDB]/30 bg-[#F3F2FF] px-3.5 py-2 text-[14px] font-semibold text-[#4A3BC4] transition hover:bg-[#E4E1FF] disabled:opacity-60"
+            >
+              {guestLoading ? 'Opening…' : 'Try as Guest'}
+            </button>
             <Link
               to="/login"
               className="py-2 text-[15px] font-semibold text-[#17152B] transition hover:text-[#4A3BC4]"

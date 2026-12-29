@@ -41,6 +41,12 @@ public class AuthController {
         return ResponseEntity.ok(authService.login(request));
     }
 
+    @PostMapping("/guest")
+    @Operation(summary = "Create an isolated guest session for direct dashboard access")
+    public ResponseEntity<AuthResponse> guest() {
+        return ResponseEntity.status(HttpStatus.CREATED).body(authService.loginAsGuest());
+    }
+
     @GetMapping("/me")
     @Operation(summary = "Get the currently authenticated user's profile")
     public ResponseEntity<UserResponse> me(@AuthenticationPrincipal UserPrincipal principal) {

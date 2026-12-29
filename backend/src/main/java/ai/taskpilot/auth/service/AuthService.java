@@ -9,5 +9,6 @@ import java.util.UUID;
 public interface AuthService {
     AuthResponse register(RegisterRequest request);
     AuthResponse login(LoginRequest request);
+    AuthResponse loginAsGuest();
     UserResponse getCurrentUser(UUID userId);
 }

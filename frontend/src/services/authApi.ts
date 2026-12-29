@@ -14,5 +14,10 @@ export const authApi = {
       body: JSON.stringify(payload),
     }, false),
 
+  guestLogin: () =>
+    apiRequest<AuthResponse>('/auth/guest', {
+      method: 'POST',
+    }, false),
+
   me: () => apiRequest<User>('/auth/me'),
 };

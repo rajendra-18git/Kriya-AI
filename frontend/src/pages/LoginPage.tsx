@@ -27,7 +27,7 @@ function KriyaAuthMark({ size = 48 }: { size?: number }) {
 }
 
 export function LoginPage() {
-  const { login } = useAuth();
+  const { login, loginAsGuest } = useAuth();
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -35,6 +35,20 @@ export function LoginPage() {
   const [showForgotNote, setShowForgotNote] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [guestLoading, setGuestLoading] = useState(false);
+
+  async function handleGuestLogin() {
+    setError(null);
+    setGuestLoading(true);
+    try {
+      await loginAsGuest();
+      navigate('/dashboard', { replace: true });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to start guest session');
+    } finally {
+      setGuestLoading(false);
+    }
+  }
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -236,10 +250,19 @@ export function LoginPage() {
 
             <button
               type="submit"
-              disabled={submitting}
+              disabled={submitting || guestLoading}
               className="kriya-auth-go mt-1 h-[52px] w-full rounded-xl border-0 bg-[#4f39f6] text-[17px] font-bold text-white hover:bg-[#4338ca] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4338ca] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {submitting ? 'Signing in…' : 'Sign in'}
+            </button>
+
+            <button
+              type="button"
+              disabled={submitting || guestLoading}
+              onClick={handleGuestLogin}
+              className="h-[48px] w-full rounded-xl border border-[#7c8aa5] bg-white text-[15px] font-semibold text-[#334155] transition hover:border-[#4338ca] hover:bg-[#f3f2ff] hover:text-[#4338ca] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4338ca] disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+            >
+              {guestLoading ? 'Opening guest workspace…' : 'Continue as Guest'}
             </button>
 
             <p className="m-0 mt-1 text-center text-[15px] text-[#526077] dark:text-slate-400 lg:mt-2">

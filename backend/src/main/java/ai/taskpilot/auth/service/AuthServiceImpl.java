@@ -76,6 +76,24 @@ public class AuthServiceImpl implements AuthService {
     }
 
     @Override
+    @Transactional
+    public AuthResponse loginAsGuest() {
+        String shortId = UUID.randomUUID().toString().substring(0, 8);
+        String guestEmail = "guest-" + shortId + "@guest.kriya.local";
+        User guest = new User();
+        guest.setName("Guest");
+        guest.setEmail(guestEmail);
+        // Unpredictable random password hash so the guest email cannot be hijacked via password login
+        guest.setPasswordHash(passwordEncoder.encode(UUID.randomUUID().toString() + UUID.randomUUID()));
+        guest.setTimezone(TimezoneUtils.parseOrDefault(null, defaultTimezone).getId());
+        guest.setPreferredLanguage("en-IN");
+
+        User saved = userRepository.save(guest);
+        String token = jwtService.generateToken(saved.getId(), saved.getEmail());
+        return AuthResponse.bearer(token, userMapper.toResponse(saved));
+    }
+
+    @Override
     @Transactional(readOnly = true)
     public UserResponse getCurrentUser(UUID userId) {
         User user = userRepository.findById(userId)

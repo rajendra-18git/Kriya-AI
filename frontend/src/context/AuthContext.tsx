@@ -11,6 +11,7 @@ interface AuthContextValue {
   language: LangCode;
   setLanguage: (lang: LangCode) => void;
   login: (email: string, password: string) => Promise<void>;
+  loginAsGuest: () => Promise<void>;
   register: (payload: { name: string; email: string; password: string; timezone?: string; preferredLanguage?: string }) => Promise<void>;
   logout: () => void;
   setUser: (user: User) => void;
@@ -76,6 +77,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setLanguage(res.user.preferredLanguage);
   }, [setLanguage]);
 
+  const loginAsGuest = useCallback(async () => {
+    const res = await authApi.guestLogin();
+    localStorage.setItem('taskpilot_token', res.accessToken);
+    setToken(res.accessToken);
+    setUser(res.user);
+    setLanguage(res.user.preferredLanguage);
+  }, [setLanguage]);
+
   const register = useCallback(
     async (payload: { name: string; email: string; password: string; timezone?: string; preferredLanguage?: string }) => {
       const res = await authApi.register(payload);
@@ -88,7 +97,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   );
 
   return (
-    <AuthContext.Provider value={{ user, token, loading, language, setLanguage, login, register, logout, setUser }}>
+    <AuthContext.Provider value={{ user, token, loading, language, setLanguage, login, loginAsGuest, register, logout, setUser }}>
       {children}
     </AuthContext.Provider>
   );
